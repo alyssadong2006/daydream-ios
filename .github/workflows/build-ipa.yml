@@ -1,0 +1,32 @@
+name: Build iPhone IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out Daydream
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build unsigned device IPA
+        run: bash Tools/build_unsigned_ipa.sh "$RUNNER_TEMP/daydream-ipa" "$RUNNER_TEMP/daydream-derived"
+
+      - name: Upload IPA for SideStore
+        uses: actions/upload-artifact@v4
+        with:
+          name: Daydream-unsigned-IPA
+          path: ${{ runner.temp }}/daydream-ipa/Daydream-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7

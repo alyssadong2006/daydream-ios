@@ -3,6 +3,7 @@
 *.xcuserstate
 DerivedData/
 build/
+dist/
 .build/
 *.ipa
 *.xcresult

@@ -14,7 +14,21 @@ Daydream is a personal iPhone app with a pastel, pixel-art menu for **Birthdays,
 
 The project builds and **27 iOS simulator unit tests pass**. A signed simulator build rendered the quick-launch widget. Google account changes, Photos deletion, keyboard font sharing, music widget button taps and locked-screen playback have **not** been verified on a physical iPhone. Back up anything important before relying on the app.
 
-## What you need to install it
+## Windows route: cloud build + SideStore
+
+This route does **not** require you to own a Mac. GitHub Actions runs Xcode on a macOS runner and makes an **unsigned IPA**. SideStore signs and installs it with your Apple Account on the iPhone. A VPN profile or SideStore alone cannot turn source code into an IPA.
+
+1. On your **Windows computer**, follow SideStore's current [prerequisites](https://docs.sidestore.io/docs/installation/prerequisites) and [installation guide](https://docs.sidestore.io/docs/installation/install) to install SideStore using **iloader**. Pair and trust the phone over USB, enable Developer Mode if asked, install/connect **LocalDevVPN** on the phone, and sign in to SideStore using the Apple Account you used for iloader. Follow the official guide if its buttons differ from these instructions. Do not share your Apple password with this repository or with anyone helping build it.
+2. On GitHub, open this **private** repository → **Actions → Build iPhone IPA → Run workflow** on `main`. Wait for a green build. This uses macOS runner minutes, which may count against your GitHub plan. The workflow contains **no Apple credentials or signing certificates**.
+3. Open that workflow run's **Artifacts** and download **Daydream-unsigned-IPA** to Windows. GitHub downloads an artifact ZIP: extract it to obtain `Daydream-unsigned.ipa`. The artifact expires after seven days; rerun the workflow to make another copy.
+4. Move the IPA to **Files** on your iPhone (for example through iCloud Drive). Connect LocalDevVPN and Wi-Fi. In SideStore, use **My Apps → +** to choose the IPA, or share the IPA from Files to SideStore if your version offers that action. Allow SideStore to sign/install it. If iOS asks you to trust a developer, follow its instructions under **Settings → General → VPN & Device Management**.
+5. Look for Daydream's chibi-star icon. Start with a disposable birthday and test the keyboard, widgets, Music widget and Google sign-in **before relying on them**. SideStore re-signs the app **and its extensions**; a free Apple Account may not preserve the App Group entitlements needed for keyboard themes, custom fonts, Widget Studio Personal colors and the Music widget's Now Playing state. This is **unverified on a physical iPhone**, and the unsigned IPA is not itself ready to install without SideStore signing.
+
+**Refresh or update:** SideStore says it attempts background refresh before the free-account signing period expires; keep LocalDevVPN on whenever you install, update or refresh. That does not eliminate Apple's normal **seven-day** profile limit or guarantee you never need to intervene. For a code update, rerun the GitHub workflow, extract the new IPA and install it **over the existing Daydream app** with the **same Apple Account and effective bundle ID**. **Do not delete the app** first; back up birthdays and music. The free SideStore account has app/App ID limits, and the keyboard and widget extensions may use additional IDs. If SideStore changes the effective bundle ID, your Google OAuth client and app data may need attention.
+
+If the workflow fails, read its build log. A build passing on GitHub proves only that the IPA was packaged—not that SideStore can sign every extension or that the finished app works on your phone. The packaging script is `Tools/build_unsigned_ipa.sh`; it verifies that both extensions are inside the IPA. A device build was packaged **locally** with the script; the GitHub workflow itself still needs its first run.
+
+## Mac/Xcode route (optional)
 
 1. A Mac with Xcode, an iPhone running iOS 17 or newer, and an Apple Account signed into Xcode. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen) (for example, `brew install xcodegen`).
 2. Enough free disk space for Xcode to download packages and build the project. Several GB is recommended.
@@ -22,7 +36,7 @@ The project builds and **27 iOS simulator unit tests pass**. A signed simulator 
 
 A free Apple Account can install the app for personal testing, but Apple's free development provisioning profile expires after **seven days**. An Apple Developer Program membership avoids the weekly free-account limit but still needs periodic renewal.
 
-## First installation on your own iPhone
+### First installation with Xcode
 
 1. Clone this repository or download it to your Mac. Open Terminal in the folder containing `project.yml`.
 2. In `project.yml`, choose **unique bundle IDs** for all three targets: `DaydreamHub` (the app), `DaydreamHubKeyboard`, and `DaydreamHubWidget`, such as `com.yourname.daydream`, `com.yourname.daydream.Keyboard` and `com.yourname.daydream.Widget`. **If you have already installed a version containing your data, keep its existing bundle IDs and signing team** or iOS will treat the renamed IDs as different apps.
@@ -34,13 +48,13 @@ A free Apple Account can install the app for personal testing, but Apple's free 
 
 **Do not delete the existing app** just to install a newer build. Deleting it can remove your birthdays, audio, playlists and settings.
 
-## Reload after a free-account installation expires
+### Reload using Xcode
 
 1. Leave Daydream **installed** on the phone, even if iOS says it is unavailable.
 2. On the Mac, open the same project, choose the same Apple Team and **the same three bundle IDs**, then select your phone and click **Run** (`⌘R`) again. Xcode re-signs and installs over the app. This should preserve its local data; a different team, bundle ID or sideloading tool that uninstalls first may not.
 3. If the updated widget looks stale, reopen the widget gallery or remove and re-add **the widget**, not the app. For reliable simulator widget previews, use a **signed** Xcode Run build. Unsigned simulator test builds have shown WidgetKit/App Intent helper errors and blank placeholder widgets.
 
-### Back up your data first
+## Back up your data first
 
 - In **Birthdays**, tap **Backup → Export Backup** and save the JSON somewhere outside Daydream, such as iCloud Drive or your Mac. **Import Backup** merges records without deleting existing ones. The file contains nicknames, dates and Google event IDs; keep it private.
 - Imported audio is under **Files → On My iPhone → Daydream → Music**. Copy it elsewhere before deleting the app or switching bundle IDs. Restore through **Music → Import Files**. Reimporting audio does **not** recreate playlists; an all-in-one music backup has not been built.
