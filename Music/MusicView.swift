@@ -1,0 +1,270 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct MusicView: View {
+    @ObservedObject var library: MusicLibrary
+    @State private var showImporter = false
+    @State private var showYouTubeImporter = false
+    @State private var scrubbing = false
+    @State private var scrubValue: Double = 0
+    @State private var section = 0   // 0 = Songs, 1 = Playlists
+    @State private var newPlaylistName = ""
+    @State private var showNewPlaylist = false
+    @State private var addToPlaylistTrack: MusicTrack?
+
+    var body: some View {
+        Group {
+            VStack(spacing: 0) {
+                Picker("", selection: $section) {
+                    Text("Songs").tag(0); Text("Playlists").tag(1)
+                }.pickerStyle(.segmented).padding(.horizontal).padding(.vertical, 6)
+                if section == 1 { playlistList }
+                else if library.tracks.isEmpty { empty } else { list }
+                if library.currentTrack != nil { player }
+            }
+            .navigationTitle("Music")
+            .background { PixelWallpaper().ignoresSafeArea() }
+            .tint(Color(red: 0.49, green: 0.33, blue: 0.67))
+            .toolbar {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    Button { showYouTubeImporter = true } label: { Image(systemName: "link") }
+                        .accessibilityLabel("Import YouTube audio")
+                    Button { showImporter = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Import audio files")
+                }
+            }
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
+                Task { await library.importFiles(result) }
+            }
+            .alert("New Playlist", isPresented: $showNewPlaylist) {
+                TextField("Name", text: $newPlaylistName)
+                Button("Create") { library.createPlaylist(name: newPlaylistName); newPlaylistName = "" }
+                Button("Cancel", role: .cancel) { newPlaylistName = "" }
+            }
+            .confirmationDialog("Add to Playlist", isPresented: Binding(get: { addToPlaylistTrack != nil },
+                                                                       set: { if !$0 { addToPlaylistTrack = nil } }),
+                                titleVisibility: .visible) {
+                ForEach(library.playlists) { p in
+                    Button(p.name) { if let t = addToPlaylistTrack { library.addTracks([t.id], to: p.id) } }
+                }
+                Button("New Playlist…") { showNewPlaylist = true }
+                Button("Cancel", role: .cancel) {}
+            }
+            .sheet(isPresented: $showYouTubeImporter) {
+                YouTubeImportView(library: library)
+            }
+            .alert("Music", isPresented: Binding(get: { library.errorMessage != nil },
+                                                  set: { if !$0 { library.errorMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(library.errorMessage ?? "") }
+        }
+    }
+
+    private var empty: some View {
+        VStack(spacing: 12) {
+            PixelArt.music().frame(width: 96, height: 96)
+            Text("No music yet").font(MusicTheme.font(22, .title3)).foregroundStyle(MusicTheme.ink)
+            Text("Import audio files from the Files app. They're copied into the app and play offline.")
+                .font(MusicTheme.font(15, .subheadline)).foregroundStyle(MusicTheme.ink.opacity(0.8)).multilineTextAlignment(.center)
+            Button("Import Files") { showImporter = true }.buttonStyle(.borderedProminent)
+        }
+        .padding(24)
+        .musicCard()
+        .padding(.horizontal, 24)
+        .frame(maxHeight: .infinity)
+    }
+
+    private var list: some View {
+        List {
+            ForEach(library.tracks) { t in
+                Button { library.play(t) } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(t.title).font(MusicTheme.font(16, .body))
+                                .foregroundStyle(t.id == library.currentTrackID ? Color.accentColor : MusicTheme.ink)
+                            if let a = t.artist { Text(a).font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75)) }
+                        }
+                        Spacer()
+                        if t.id == library.currentTrackID {
+                            Image(systemName: library.isPlaying ? "speaker.wave.2.fill" : "speaker.fill").foregroundStyle(Color.accentColor)
+                        }
+                        if t.duration > 0 { Text(fmt(t.duration)).font(.caption).monospacedDigit().foregroundStyle(MusicTheme.ink.opacity(0.75)) }
+                    }
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .musicCard()
+                }
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                .swipeActions(edge: .leading) {
+                    Button { addToPlaylistTrack = t } label: { Label("Playlist", systemImage: "text.badge.plus") }
+                }
+            }
+            .onDelete { idx in idx.map { library.tracks[$0] }.forEach(library.delete) }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+
+    private var playlistList: some View {
+        List {
+            Button { showNewPlaylist = true } label: {
+                Label("New Playlist", systemImage: "plus").font(MusicTheme.font(16, .body))
+                    .padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                    .musicCard()
+            }
+            .buttonStyle(.plain).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            if library.playlists.isEmpty {
+                Text("No playlists yet. Create one to group your songs.")
+                    .font(MusicTheme.font(14, .subheadline)).foregroundStyle(MusicTheme.ink.opacity(0.8))
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            ForEach(library.playlists) { p in
+                NavigationLink {
+                    PlaylistDetailView(library: library, playlistID: p.id)
+                } label: {
+                    VStack(alignment: .leading) {
+                        Text(p.name).font(MusicTheme.font(16, .body)).foregroundStyle(MusicTheme.ink)
+                        Text("\(library.tracks(in: p).count) songs").font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .musicCard()
+                }
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
+            .onDelete { idx in idx.map { library.playlists[$0].id }.forEach(library.deletePlaylist) }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+
+    private var player: some View {
+        VStack(spacing: 8) {
+            Text(library.currentTrack?.title ?? "").font(MusicTheme.font(18, .headline)).foregroundStyle(MusicTheme.ink).lineLimit(1)
+            if let a = library.currentTrack?.artist { Text(a).font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75)) }
+            Slider(value: Binding(get: { scrubbing ? scrubValue : library.currentTime },
+                                  set: { scrubValue = $0 }),
+                   in: 0...max(library.duration, 1)) { editing in
+                scrubbing = editing
+                if !editing { library.seek(to: scrubValue) }
+            }
+            HStack {
+                Text(fmt(scrubbing ? scrubValue : library.currentTime))
+                Spacer()
+                Text(fmt(library.duration))
+            }.font(.caption2).monospacedDigit().foregroundStyle(MusicTheme.ink.opacity(0.75))
+            HStack(spacing: 28) {
+                Button { library.shuffleEnabled.toggle() } label: {
+                    Image(systemName: "shuffle").foregroundStyle(library.shuffleEnabled ? Color.accentColor : MusicTheme.ink.opacity(0.6))
+                }.accessibilityLabel("Shuffle")
+                Button { library.previous() } label: { Image(systemName: "backward.fill") }
+                Button { library.togglePlayPause() } label: {
+                    Image(systemName: library.isPlaying ? "pause.circle.fill" : "play.circle.fill").font(.system(size: 44))
+                }
+                Button { library.next() } label: { Image(systemName: "forward.fill") }
+                Button { library.repeatMode = library.repeatMode.next } label: {
+                    Image(systemName: library.repeatMode.systemImage)
+                        .foregroundStyle(library.repeatMode == .off ? MusicTheme.ink.opacity(0.6) : Color.accentColor)
+                }.accessibilityLabel("Repeat \(library.repeatMode.rawValue)")
+            }.font(.title3)
+            if !library.queue.isEmpty {
+                Text("Up next: \(library.queue.first?.title ?? "")").font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75)).lineLimit(1)
+            }
+        }
+        .padding()
+        .musicCard()
+        .padding(.horizontal, 8).padding(.bottom, 4)
+    }
+
+    private func fmt(_ s: Double) -> String {
+        guard s.isFinite, s >= 0 else { return "0:00" }
+        let t = Int(s); return String(format: "%d:%02d", t / 60, t % 60)
+    }
+}
+
+struct PlaylistDetailView: View {
+    @ObservedObject var library: MusicLibrary
+    let playlistID: UUID
+    @State private var renaming = false
+    @State private var name = ""
+    @State private var picking = false
+
+    private var playlist: MusicPlaylist? { library.playlists.first { $0.id == playlistID } }
+
+    var body: some View {
+        Group {
+            if let p = playlist {
+                List {
+                    ForEach(library.tracks(in: p)) { t in
+                        Button { library.play(playlist: p.id, startingAt: t) } label: {
+                            HStack {
+                                Text(t.title).font(MusicTheme.font(16, .body))
+                                    .foregroundStyle(t.id == library.currentTrackID ? Color.accentColor : MusicTheme.ink)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .musicCard()
+                        }
+                        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                    }
+                    .onDelete { library.removeTracks(at: $0, from: p.id) }   // removes from playlist only
+                    .onMove { library.moveTracks(in: p.id, from: $0, to: $1) }
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background { PixelWallpaper().ignoresSafeArea() }
+                .tint(Color(red: 0.49, green: 0.33, blue: 0.67))
+                .navigationTitle(p.name)
+                .toolbar {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        Button { library.play(playlist: p.id) } label: { Image(systemName: "play.fill") }
+                            .accessibilityLabel("Play playlist")
+                        Button { picking = true } label: { Image(systemName: "plus") }
+                            .accessibilityLabel("Add songs")
+                        Button { name = p.name; renaming = true } label: { Image(systemName: "pencil") }
+                            .accessibilityLabel("Rename")
+                        EditButton()
+                    }
+                }
+                .alert("Rename Playlist", isPresented: $renaming) {
+                    TextField("Name", text: $name)
+                    Button("Save") { library.renamePlaylist(p.id, to: name) }
+                    Button("Cancel", role: .cancel) {}
+                }
+                .sheet(isPresented: $picking) {
+                    NavigationStack {
+                        List(library.tracks.filter { !p.trackIDs.contains($0.id) }) { t in
+                            Button { library.addTracks([t.id], to: p.id) } label: {
+                                Text(t.title).font(MusicTheme.font(16, .body)).foregroundStyle(MusicTheme.ink)
+                            }
+                            .listRowBackground(MusicTheme.fill.opacity(0.8))
+                        }
+                        .scrollContentBackground(.hidden)
+                        .background { PixelWallpaper().ignoresSafeArea() }
+                        .navigationTitle("Add Songs")
+                        .toolbar { Button("Done") { picking = false } }
+                    }
+                }
+            } else {
+                Text("Playlist deleted").font(MusicTheme.font(16, .body)).foregroundStyle(MusicTheme.ink.opacity(0.8))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background { PixelWallpaper().ignoresSafeArea() }
+            }
+        }
+    }
+}
+
+private enum MusicTheme {
+    static let ink = Color(red: 0.30, green: 0.22, blue: 0.40)
+    static let fill = Color(red: 0.93, green: 0.90, blue: 1.0)
+    static func font(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
+        .custom("PixelifySans-Regular", size: size, relativeTo: style)
+    }
+}
+
+private extension View {
+    func musicCard() -> some View {
+        self.background(MusicTheme.fill.opacity(0.88), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 2.5))
+            .shadow(color: MusicTheme.ink.opacity(0.10), radius: 6, y: 3)
+    }
+}

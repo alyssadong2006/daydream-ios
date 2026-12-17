@@ -1,0 +1,907 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		023C6BA12592E44A39CBF467 /* MusicWidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */; };
+		0A2150447CAC4C947AED1A96 /* BirthdayMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */; };
+		118DF7DFF328D34A6AAB3254 /* DaydreamHubApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 927315FAFA189C72A27BE7CC /* DaydreamHubApp.swift */; };
+		14FB8389ADD821BC2306500D /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0A7E979C0B018386A2A435F /* DashboardView.swift */; };
+		19D9A3D67C1330E2E1B64DCF /* YouTubeURLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */; };
+		1D6EEA76022D77860848C1C3 /* BirthdayBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */; };
+		2080BB9989ABA6E5FB8299BF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BF10E2853B642345522ECF80 /* Assets.xcassets */; };
+		256895C6FEAB04DB0E1B8C86 /* KeyboardFontStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E611CF61D076FE7DBD31AC4 /* KeyboardFontStore.swift */; };
+		262C507A6A25E7E99C9FBFC9 /* MusicWidgetControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0AADA7A709FEB9694DA745 /* MusicWidgetControlIntent.swift */; };
+		2A751EA5F8C0C37583D2BCAD /* DaydreamHubWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FCF3A87BF240840C1EDE4D30 /* DaydreamHubWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2CA7A874AFE0DB06A33E9104 /* MusicTrack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 043D3D64869021737B6177CA /* MusicTrack.swift */; };
+		353A9BBEB1989B20E775359D /* MusicPlaylistTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B124DB6E929724FF7CCC4DEE /* MusicPlaylistTests.swift */; };
+		3A308B0364F97EC51096E14C /* BirthdayBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D984EA0A98811EE499364C7 /* BirthdayBackup.swift */; };
+		3D31B33DA8382240058A611B /* WidgetStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FEE1778392949E0E2E22401 /* WidgetStudioView.swift */; };
+		4054F7004B6E7457D624493A /* PixelWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81CB9666C0106CAA369EB514 /* PixelWallpaper.swift */; };
+		442A47BEF2C2E9F940A99011 /* MusicWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A908846B325E82D9D638B2 /* MusicWidget.swift */; };
+		46A268D7D0129B617F40F082 /* PixelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE500686468D2117E1795A0 /* PixelArt.swift */; };
+		479CFED1BF5E12A963E2E511 /* WidgetBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */; };
+		47A8B6529C9A8ED091643CCB /* MusicPlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B421B067AFF94C546227B4FC /* MusicPlaylist.swift */; };
+		4D68DBCCB8CBF182B95B30DB /* YouTubeAudioImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0964E27776521BAC4AC2D539 /* YouTubeAudioImporter.swift */; };
+		5D68F7CE9C1C10E54D219796 /* PixelifySans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */; };
+		5E308907398F988FEB438121 /* Birthday.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F27C4E5520E8B9F063B024A /* Birthday.swift */; };
+		650C571B2000B5B4A5300428 /* LauncherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F83F0D77D83F1EF392478CD4 /* LauncherWidget.swift */; };
+		6AC768579DE9CD05F35818CE /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 79ABFC0FAA15500DFA4122C3 /* GoogleSignIn */; };
+		6B7B118F47DA64DA5A51252A /* MusicWidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */; };
+		6BED1F95A3DB923B7EE9270A /* DaydreamHubKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 265DA3CB27C4BE2625177F25 /* DaydreamHubKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		791ABCAB64BEC95A1CC441CC /* LauncherIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CF87E1F8B899AF4D361725B /* LauncherIntent.swift */; };
+		797C99AE3B62F3C0ECA30EB1 /* PhotoCleanupModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A6522B255C6F3F3DB01913 /* PhotoCleanupModel.swift */; };
+		7BA80BF9963F9D2CE5D9E14F /* MusicLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB784CC060719954E38BC54 /* MusicLibrary.swift */; };
+		851BDAFA1806FAFB0F1936BE /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34254D3773791D4E2C7349CB /* MusicView.swift */; };
+		8A87E0F445D5FAB33971C68E /* PixelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE500686468D2117E1795A0 /* PixelArt.swift */; };
+		8EFBD7990C680B86834D6419 /* PixelifySans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */; };
+		9D1CE17E85C087FA74B90373 /* YouTubeImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D775B1C86392D83C3DBE0991 /* YouTubeImportView.swift */; };
+		B2CFAB3BBAB69C43EF641CF2 /* YouTubeKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF628D590662ABED63C2AF2D /* YouTubeKit */; };
+		B9FD6690CEB1EAE376BC5B6E /* WidgetRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */; };
+		BA7A7BB675623BC26998E618 /* BirthdaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9C543BCC9D774D9A121B12 /* BirthdaysView.swift */; };
+		C0B5E111DB548AF3E79A6442 /* MusicWidgetControlIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0AADA7A709FEB9694DA745 /* MusicWidgetControlIntent.swift */; };
+		C1254A24DFF795D8B19BB4FA /* BirthdayMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB442A8EFA5D0B12189D5251 /* BirthdayMath.swift */; };
+		C30AD2E7BEE68EB5A3AF6030 /* PixelifySans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */; };
+		CEA5D9C158F1A80A71131D47 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 28EACE0B1BFDA23AB86127A5 /* OFL.txt */; };
+		D268EC7D043315566F6A726C /* KeyboardFontTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */; };
+		D43D64FBF3442E0EAEB4D623 /* AppearanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14CBC9DDD4A521E6B784C2AB /* AppearanceView.swift */; };
+		D7CCA61084FAB8A3ACC94825 /* BirthdayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422DBB0C05378AF9DCE9A672 /* BirthdayStore.swift */; };
+		DB135C387D88C531487458FA /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69F1C2C93B223972C901EDD /* KeyboardViewController.swift */; };
+		E24871CBC8520D0128D2B187 /* PhotoCleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */; };
+		F0851433C043FB0332A82560 /* GoogleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */; };
+		FA8E86EA8C19B672B20513D5 /* DaydreamHubWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4638FAD3DB9515DB94B29DFD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CF9F92ADBA95A5CE58DEB9F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 10DC8E2E3A6EAB9E6854E8AD;
+			remoteInfo = DaydreamHub;
+		};
+		A371FFD41817EC3F0CF3C6F2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CF9F92ADBA95A5CE58DEB9F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 652C0AED27886AF86A0A844E;
+			remoteInfo = DaydreamHubWidget;
+		};
+		BA0565E762F1386A7A7B272E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CF9F92ADBA95A5CE58DEB9F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D5F07125AF0F343CEEA85EB4;
+			remoteInfo = DaydreamHubKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		01219001D99645333784C133 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				6BED1F95A3DB923B7EE9270A /* DaydreamHubKeyboard.appex in Embed Foundation Extensions */,
+				2A751EA5F8C0C37583D2BCAD /* DaydreamHubWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		043D3D64869021737B6177CA /* MusicTrack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicTrack.swift; sourceTree = "<group>"; };
+		0964E27776521BAC4AC2D539 /* YouTubeAudioImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeAudioImporter.swift; sourceTree = "<group>"; };
+		0DBA15520D010F238B0ADE05 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		0FB784CC060719954E38BC54 /* MusicLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicLibrary.swift; sourceTree = "<group>"; };
+		14CBC9DDD4A521E6B784C2AB /* AppearanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceView.swift; sourceTree = "<group>"; };
+		18A908846B325E82D9D638B2 /* MusicWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicWidget.swift; sourceTree = "<group>"; };
+		1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PixelifySans.ttf; sourceTree = "<group>"; };
+		1FEE1778392949E0E2E22401 /* WidgetStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetStudioView.swift; sourceTree = "<group>"; };
+		265DA3CB27C4BE2625177F25 /* DaydreamHubKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DaydreamHubKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayMathTests.swift; sourceTree = "<group>"; };
+		28EACE0B1BFDA23AB86127A5 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
+		34254D3773791D4E2C7349CB /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
+		3720B7EB22E0697DF3C263C0 /* Keyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboard.entitlements; sourceTree = "<group>"; };
+		3D984EA0A98811EE499364C7 /* BirthdayBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayBackup.swift; sourceTree = "<group>"; };
+		422DBB0C05378AF9DCE9A672 /* BirthdayStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayStore.swift; sourceTree = "<group>"; };
+		49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFontTests.swift; sourceTree = "<group>"; };
+		4CF87E1F8B899AF4D361725B /* LauncherIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherIntent.swift; sourceTree = "<group>"; };
+		4E611CF61D076FE7DBD31AC4 /* KeyboardFontStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFontStore.swift; sourceTree = "<group>"; };
+		5154DB294083893F522E8629 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicWidgetState.swift; sourceTree = "<group>"; };
+		66328ED27B4B70B721A2F0CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6F27C4E5520E8B9F063B024A /* Birthday.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Birthday.swift; sourceTree = "<group>"; };
+		6F9C543BCC9D774D9A121B12 /* BirthdaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdaysView.swift; sourceTree = "<group>"; };
+		7EE500686468D2117E1795A0 /* PixelArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelArt.swift; sourceTree = "<group>"; };
+		81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayBackupTests.swift; sourceTree = "<group>"; };
+		81CB9666C0106CAA369EB514 /* PixelWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelWallpaper.swift; sourceTree = "<group>"; };
+		91185F7B0FE687909BE5425F /* DaydreamHub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DaydreamHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		927315FAFA189C72A27BE7CC /* DaydreamHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamHubApp.swift; sourceTree = "<group>"; };
+		A0A7E979C0B018386A2A435F /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBackdrop.swift; sourceTree = "<group>"; };
+		AE92A817A842BF17206DAB7E /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		B124DB6E929724FF7CCC4DEE /* MusicPlaylistTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlaylistTests.swift; sourceTree = "<group>"; };
+		B421B067AFF94C546227B4FC /* MusicPlaylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlaylist.swift; sourceTree = "<group>"; };
+		BF10E2853B642345522ECF80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarService.swift; sourceTree = "<group>"; };
+		C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamHubWidgetBundle.swift; sourceTree = "<group>"; };
+		D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCleanupView.swift; sourceTree = "<group>"; };
+		D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeURLTests.swift; sourceTree = "<group>"; };
+		D1A6522B255C6F3F3DB01913 /* PhotoCleanupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCleanupModel.swift; sourceTree = "<group>"; };
+		D775B1C86392D83C3DBE0991 /* YouTubeImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeImportView.swift; sourceTree = "<group>"; };
+		D9CF9D00F2E3F14BF827E613 /* DaydreamHubTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DaydreamHubTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EEE3A886BED8730B8D8DF9B5 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetRouteTests.swift; sourceTree = "<group>"; };
+		F69F1C2C93B223972C901EDD /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		F83F0D77D83F1EF392478CD4 /* LauncherWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LauncherWidget.swift; sourceTree = "<group>"; };
+		FB442A8EFA5D0B12189D5251 /* BirthdayMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayMath.swift; sourceTree = "<group>"; };
+		FCF3A87BF240840C1EDE4D30 /* DaydreamHubWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = DaydreamHubWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF0AADA7A709FEB9694DA745 /* MusicWidgetControlIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicWidgetControlIntent.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0DD3870948DF18ABF53FA05A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6AC768579DE9CD05F35818CE /* GoogleSignIn in Frameworks */,
+				B2CFAB3BBAB69C43EF641CF2 /* YouTubeKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		12907C9DC35D4734A7EC8525 /* Birthdays */ = {
+			isa = PBXGroup;
+			children = (
+				6F27C4E5520E8B9F063B024A /* Birthday.swift */,
+				3D984EA0A98811EE499364C7 /* BirthdayBackup.swift */,
+				FB442A8EFA5D0B12189D5251 /* BirthdayMath.swift */,
+				422DBB0C05378AF9DCE9A672 /* BirthdayStore.swift */,
+				6F9C543BCC9D774D9A121B12 /* BirthdaysView.swift */,
+			);
+			path = Birthdays;
+			sourceTree = "<group>";
+		};
+		159D02122191FEAC29A5707E /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				28EACE0B1BFDA23AB86127A5 /* OFL.txt */,
+				1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		2571D08E58C20A4D530A59C2 /* Music */ = {
+			isa = PBXGroup;
+			children = (
+				0FB784CC060719954E38BC54 /* MusicLibrary.swift */,
+				B421B067AFF94C546227B4FC /* MusicPlaylist.swift */,
+				043D3D64869021737B6177CA /* MusicTrack.swift */,
+				34254D3773791D4E2C7349CB /* MusicView.swift */,
+			);
+			path = Music;
+			sourceTree = "<group>";
+		};
+		2A6AA290C2D8E7CCB7B4D59D /* WidgetsSupport */ = {
+			isa = PBXGroup;
+			children = (
+				FF0AADA7A709FEB9694DA745 /* MusicWidgetControlIntent.swift */,
+				612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */,
+			);
+			path = WidgetsSupport;
+			sourceTree = "<group>";
+		};
+		38D6FB064A36C71F617A5AB8 /* Appearance */ = {
+			isa = PBXGroup;
+			children = (
+				14CBC9DDD4A521E6B784C2AB /* AppearanceView.swift */,
+				4E611CF61D076FE7DBD31AC4 /* KeyboardFontStore.swift */,
+				1FEE1778392949E0E2E22401 /* WidgetStudioView.swift */,
+			);
+			path = Appearance;
+			sourceTree = "<group>";
+		};
+		44BCB6E0F4F6EBDF74DD88AC /* DaydreamHubWidget */ = {
+			isa = PBXGroup;
+			children = (
+				C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */,
+				0DBA15520D010F238B0ADE05 /* Info.plist */,
+				4CF87E1F8B899AF4D361725B /* LauncherIntent.swift */,
+				F83F0D77D83F1EF392478CD4 /* LauncherWidget.swift */,
+				18A908846B325E82D9D638B2 /* MusicWidget.swift */,
+				AE92A817A842BF17206DAB7E /* Widget.entitlements */,
+				ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */,
+			);
+			path = DaydreamHubWidget;
+			sourceTree = "<group>";
+		};
+		4E0917F16DF1BECD3F179F1C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A0A7E979C0B018386A2A435F /* DashboardView.swift */,
+				927315FAFA189C72A27BE7CC /* DaydreamHubApp.swift */,
+				7EE500686468D2117E1795A0 /* PixelArt.swift */,
+				81CB9666C0106CAA369EB514 /* PixelWallpaper.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		5F824B6160F410C5216B82D8 /* DaydreamHub */ = {
+			isa = PBXGroup;
+			children = (
+				EEE3A886BED8730B8D8DF9B5 /* App.entitlements */,
+				BF10E2853B642345522ECF80 /* Assets.xcassets */,
+				5154DB294083893F522E8629 /* Info.plist */,
+				4E0917F16DF1BECD3F179F1C /* App */,
+				38D6FB064A36C71F617A5AB8 /* Appearance */,
+				159D02122191FEAC29A5707E /* Fonts */,
+				6809DC8E28A9255D9BDAD158 /* PhotoCleanup */,
+				2A6AA290C2D8E7CCB7B4D59D /* WidgetsSupport */,
+				632C159E7464CF7D5370C185 /* YouTubeImport */,
+			);
+			path = DaydreamHub;
+			sourceTree = "<group>";
+		};
+		632C159E7464CF7D5370C185 /* YouTubeImport */ = {
+			isa = PBXGroup;
+			children = (
+				0964E27776521BAC4AC2D539 /* YouTubeAudioImporter.swift */,
+				D775B1C86392D83C3DBE0991 /* YouTubeImportView.swift */,
+			);
+			path = YouTubeImport;
+			sourceTree = "<group>";
+		};
+		6809DC8E28A9255D9BDAD158 /* PhotoCleanup */ = {
+			isa = PBXGroup;
+			children = (
+				D1A6522B255C6F3F3DB01913 /* PhotoCleanupModel.swift */,
+				D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */,
+			);
+			path = PhotoCleanup;
+			sourceTree = "<group>";
+		};
+		733C25A05F58BEE9984D1CB2 /* DaydreamHubKeyboard */ = {
+			isa = PBXGroup;
+			children = (
+				66328ED27B4B70B721A2F0CF /* Info.plist */,
+				3720B7EB22E0697DF3C263C0 /* Keyboard.entitlements */,
+				F69F1C2C93B223972C901EDD /* KeyboardViewController.swift */,
+			);
+			path = DaydreamHubKeyboard;
+			sourceTree = "<group>";
+		};
+		9651C06492E08C9569A37F43 = {
+			isa = PBXGroup;
+			children = (
+				12907C9DC35D4734A7EC8525 /* Birthdays */,
+				5F824B6160F410C5216B82D8 /* DaydreamHub */,
+				733C25A05F58BEE9984D1CB2 /* DaydreamHubKeyboard */,
+				CF4CA6CF8FB80F2BB7B4501F /* DaydreamHubTests */,
+				44BCB6E0F4F6EBDF74DD88AC /* DaydreamHubWidget */,
+				FA3C44DF0ED9A4022787B169 /* GoogleCalendar */,
+				2571D08E58C20A4D530A59C2 /* Music */,
+				EC87A0482CE30C2865EDAA52 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CF4CA6CF8FB80F2BB7B4501F /* DaydreamHubTests */ = {
+			isa = PBXGroup;
+			children = (
+				81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */,
+				27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */,
+				49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */,
+				B124DB6E929724FF7CCC4DEE /* MusicPlaylistTests.swift */,
+				EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */,
+				D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */,
+			);
+			path = DaydreamHubTests;
+			sourceTree = "<group>";
+		};
+		EC87A0482CE30C2865EDAA52 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				91185F7B0FE687909BE5425F /* DaydreamHub.app */,
+				265DA3CB27C4BE2625177F25 /* DaydreamHubKeyboard.appex */,
+				D9CF9D00F2E3F14BF827E613 /* DaydreamHubTests.xctest */,
+				FCF3A87BF240840C1EDE4D30 /* DaydreamHubWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FA3C44DF0ED9A4022787B169 /* GoogleCalendar */ = {
+			isa = PBXGroup;
+			children = (
+				C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */,
+			);
+			path = GoogleCalendar;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		032C12C57CB769C743DA634E /* DaydreamHubTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 531779B989FAAD3C4D0329DD /* Build configuration list for PBXNativeTarget "DaydreamHubTests" */;
+			buildPhases = (
+				1A4800D7752F2E02E740AEA7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				25681DB82BC742B688FB7A82 /* PBXTargetDependency */,
+			);
+			name = DaydreamHubTests;
+			packageProductDependencies = (
+			);
+			productName = DaydreamHubTests;
+			productReference = D9CF9D00F2E3F14BF827E613 /* DaydreamHubTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		10DC8E2E3A6EAB9E6854E8AD /* DaydreamHub */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 23B32BD1B39DC8B6C3B2E573 /* Build configuration list for PBXNativeTarget "DaydreamHub" */;
+			buildPhases = (
+				E7B5E8D74119478890C3D61C /* Sources */,
+				9C745CD4B9C7AF18A83D859C /* Resources */,
+				0DD3870948DF18ABF53FA05A /* Frameworks */,
+				01219001D99645333784C133 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3B5CFE8665F36A50DA64A621 /* PBXTargetDependency */,
+				1321C9C02BC1A1B3D35A5425 /* PBXTargetDependency */,
+			);
+			name = DaydreamHub;
+			packageProductDependencies = (
+				79ABFC0FAA15500DFA4122C3 /* GoogleSignIn */,
+				CF628D590662ABED63C2AF2D /* YouTubeKit */,
+			);
+			productName = DaydreamHub;
+			productReference = 91185F7B0FE687909BE5425F /* DaydreamHub.app */;
+			productType = "com.apple.product-type.application";
+		};
+		652C0AED27886AF86A0A844E /* DaydreamHubWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 954BFA6EAB8BADF462D034D5 /* Build configuration list for PBXNativeTarget "DaydreamHubWidget" */;
+			buildPhases = (
+				AD963FD77B390ACC32428D50 /* Sources */,
+				EC6D88E015E802CD6D40EAD0 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DaydreamHubWidget;
+			packageProductDependencies = (
+			);
+			productName = DaydreamHubWidget;
+			productReference = FCF3A87BF240840C1EDE4D30 /* DaydreamHubWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D5F07125AF0F343CEEA85EB4 /* DaydreamHubKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5036D9A0C159154E5B369882 /* Build configuration list for PBXNativeTarget "DaydreamHubKeyboard" */;
+			buildPhases = (
+				50AE10918691D0A2C7AF522C /* Sources */,
+				29B69B78570A077BD29FF8EB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DaydreamHubKeyboard;
+			packageProductDependencies = (
+			);
+			productName = DaydreamHubKeyboard;
+			productReference = 265DA3CB27C4BE2625177F25 /* DaydreamHubKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CF9F92ADBA95A5CE58DEB9F6 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = DD8C65334E276D9D2AE4D119 /* Build configuration list for PBXProject "DaydreamHub" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9651C06492E08C9569A37F43;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				9B2E6FE31DED5F0192F402FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				3E55036C5822A476705BE70E /* XCRemoteSwiftPackageReference "YouTubeKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = EC87A0482CE30C2865EDAA52 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				10DC8E2E3A6EAB9E6854E8AD /* DaydreamHub */,
+				D5F07125AF0F343CEEA85EB4 /* DaydreamHubKeyboard */,
+				652C0AED27886AF86A0A844E /* DaydreamHubWidget */,
+				032C12C57CB769C743DA634E /* DaydreamHubTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		29B69B78570A077BD29FF8EB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C30AD2E7BEE68EB5A3AF6030 /* PixelifySans.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9C745CD4B9C7AF18A83D859C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2080BB9989ABA6E5FB8299BF /* Assets.xcassets in Resources */,
+				CEA5D9C158F1A80A71131D47 /* OFL.txt in Resources */,
+				8EFBD7990C680B86834D6419 /* PixelifySans.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EC6D88E015E802CD6D40EAD0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5D68F7CE9C1C10E54D219796 /* PixelifySans.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1A4800D7752F2E02E740AEA7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D6EEA76022D77860848C1C3 /* BirthdayBackupTests.swift in Sources */,
+				0A2150447CAC4C947AED1A96 /* BirthdayMathTests.swift in Sources */,
+				D268EC7D043315566F6A726C /* KeyboardFontTests.swift in Sources */,
+				353A9BBEB1989B20E775359D /* MusicPlaylistTests.swift in Sources */,
+				B9FD6690CEB1EAE376BC5B6E /* WidgetRouteTests.swift in Sources */,
+				19D9A3D67C1330E2E1B64DCF /* YouTubeURLTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50AE10918691D0A2C7AF522C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DB135C387D88C531487458FA /* KeyboardViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AD963FD77B390ACC32428D50 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA8E86EA8C19B672B20513D5 /* DaydreamHubWidgetBundle.swift in Sources */,
+				791ABCAB64BEC95A1CC441CC /* LauncherIntent.swift in Sources */,
+				650C571B2000B5B4A5300428 /* LauncherWidget.swift in Sources */,
+				442A47BEF2C2E9F940A99011 /* MusicWidget.swift in Sources */,
+				C0B5E111DB548AF3E79A6442 /* MusicWidgetControlIntent.swift in Sources */,
+				023C6BA12592E44A39CBF467 /* MusicWidgetState.swift in Sources */,
+				8A87E0F445D5FAB33971C68E /* PixelArt.swift in Sources */,
+				479CFED1BF5E12A963E2E511 /* WidgetBackdrop.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7B5E8D74119478890C3D61C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D43D64FBF3442E0EAEB4D623 /* AppearanceView.swift in Sources */,
+				5E308907398F988FEB438121 /* Birthday.swift in Sources */,
+				3A308B0364F97EC51096E14C /* BirthdayBackup.swift in Sources */,
+				C1254A24DFF795D8B19BB4FA /* BirthdayMath.swift in Sources */,
+				D7CCA61084FAB8A3ACC94825 /* BirthdayStore.swift in Sources */,
+				BA7A7BB675623BC26998E618 /* BirthdaysView.swift in Sources */,
+				14FB8389ADD821BC2306500D /* DashboardView.swift in Sources */,
+				118DF7DFF328D34A6AAB3254 /* DaydreamHubApp.swift in Sources */,
+				F0851433C043FB0332A82560 /* GoogleCalendarService.swift in Sources */,
+				256895C6FEAB04DB0E1B8C86 /* KeyboardFontStore.swift in Sources */,
+				7BA80BF9963F9D2CE5D9E14F /* MusicLibrary.swift in Sources */,
+				47A8B6529C9A8ED091643CCB /* MusicPlaylist.swift in Sources */,
+				2CA7A874AFE0DB06A33E9104 /* MusicTrack.swift in Sources */,
+				851BDAFA1806FAFB0F1936BE /* MusicView.swift in Sources */,
+				262C507A6A25E7E99C9FBFC9 /* MusicWidgetControlIntent.swift in Sources */,
+				6B7B118F47DA64DA5A51252A /* MusicWidgetState.swift in Sources */,
+				797C99AE3B62F3C0ECA30EB1 /* PhotoCleanupModel.swift in Sources */,
+				E24871CBC8520D0128D2B187 /* PhotoCleanupView.swift in Sources */,
+				46A268D7D0129B617F40F082 /* PixelArt.swift in Sources */,
+				4054F7004B6E7457D624493A /* PixelWallpaper.swift in Sources */,
+				3D31B33DA8382240058A611B /* WidgetStudioView.swift in Sources */,
+				4D68DBCCB8CBF182B95B30DB /* YouTubeAudioImporter.swift in Sources */,
+				9D1CE17E85C087FA74B90373 /* YouTubeImportView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1321C9C02BC1A1B3D35A5425 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 652C0AED27886AF86A0A844E /* DaydreamHubWidget */;
+			targetProxy = A371FFD41817EC3F0CF3C6F2 /* PBXContainerItemProxy */;
+		};
+		25681DB82BC742B688FB7A82 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 10DC8E2E3A6EAB9E6854E8AD /* DaydreamHub */;
+			targetProxy = 4638FAD3DB9515DB94B29DFD /* PBXContainerItemProxy */;
+		};
+		3B5CFE8665F36A50DA64A621 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D5F07125AF0F343CEEA85EB4 /* DaydreamHubKeyboard */;
+			targetProxy = BA0565E762F1386A7A7B272E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0CB06F23CE01057ED678FDD6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DaydreamHubWidget/Widget.entitlements;
+				INFOPLIST_FILE = DaydreamHubWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHub.Widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		11C36B2385BFC6C714CB9E17 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = DaydreamHub/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = DaydreamHub/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Daydream;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHub;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DAYDREAM_MAIN_APP";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1528244F1BFCC1C4AFDA1B9B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DaydreamHubKeyboard/Keyboard.entitlements;
+				INFOPLIST_FILE = DaydreamHubKeyboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHub.Keyboard;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		85F4DDBC00AAF1E62607E272 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHubTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DaydreamHub.app/DaydreamHub";
+			};
+			name = Release;
+		};
+		9836D578748DABF1888CB57E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DaydreamHubWidget/Widget.entitlements;
+				INFOPLIST_FILE = DaydreamHubWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHub.Widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9B136B7C7DFC8BB6201990B0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9C5F4008B2B522E4C0E60D97 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A0A4FD80F5EF6443EAEC118F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = DaydreamHub/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = DaydreamHub/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Daydream;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHub;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DAYDREAM_MAIN_APP";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D4F05809DCEF5B8AC4132034 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DaydreamHubKeyboard/Keyboard.entitlements;
+				INFOPLIST_FILE = DaydreamHubKeyboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHub.Keyboard;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		DB37C418816174D44CA15944 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.alyssa.DaydreamHubTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DaydreamHub.app/DaydreamHub";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		23B32BD1B39DC8B6C3B2E573 /* Build configuration list for PBXNativeTarget "DaydreamHub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				11C36B2385BFC6C714CB9E17 /* Debug */,
+				A0A4FD80F5EF6443EAEC118F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5036D9A0C159154E5B369882 /* Build configuration list for PBXNativeTarget "DaydreamHubKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D4F05809DCEF5B8AC4132034 /* Debug */,
+				1528244F1BFCC1C4AFDA1B9B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		531779B989FAAD3C4D0329DD /* Build configuration list for PBXNativeTarget "DaydreamHubTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB37C418816174D44CA15944 /* Debug */,
+				85F4DDBC00AAF1E62607E272 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		954BFA6EAB8BADF462D034D5 /* Build configuration list for PBXNativeTarget "DaydreamHubWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9836D578748DABF1888CB57E /* Debug */,
+				0CB06F23CE01057ED678FDD6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DD8C65334E276D9D2AE4D119 /* Build configuration list for PBXProject "DaydreamHub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9C5F4008B2B522E4C0E60D97 /* Debug */,
+				9B136B7C7DFC8BB6201990B0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3E55036C5822A476705BE70E /* XCRemoteSwiftPackageReference "YouTubeKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/alexeichhorn/YouTubeKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.4.12;
+			};
+		};
+		9B2E6FE31DED5F0192F402FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		79ABFC0FAA15500DFA4122C3 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9B2E6FE31DED5F0192F402FD /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		CF628D590662ABED63C2AF2D /* YouTubeKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3E55036C5822A476705BE70E /* XCRemoteSwiftPackageReference "YouTubeKit" */;
+			productName = YouTubeKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = CF9F92ADBA95A5CE58DEB9F6 /* Project object */;
+}

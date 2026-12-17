@@ -1,0 +1,118 @@
+name: DaydreamHub
+options:
+  bundleIdPrefix: com.alyssa
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    IPHONEOS_DEPLOYMENT_TARGET: '17.0'
+    TARGETED_DEVICE_FAMILY: '1'
+    GENERATE_INFOPLIST_FILE: YES
+packages:
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS.git
+    from: 9.0.0
+  YouTubeKit:
+    url: https://github.com/alexeichhorn/YouTubeKit.git
+    from: 0.4.12
+targets:
+  DaydreamHub:
+    type: application
+    platform: iOS
+    sources:
+      - path: DaydreamHub
+      - path: Birthdays
+      - path: GoogleCalendar
+      - path: Music
+    dependencies:
+      - package: GoogleSignIn
+        product: GoogleSignIn
+      - package: YouTubeKit
+        product: YouTubeKit
+      - target: DaydreamHubKeyboard
+        embed: true
+      - target: DaydreamHubWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alyssa.DaydreamHub
+        INFOPLIST_KEY_CFBundleDisplayName: Daydream
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DAYDREAM_MAIN_APP"
+        CODE_SIGN_ENTITLEMENTS: DaydreamHub/App.entitlements
+    info:
+      path: DaydreamHub/Info.plist
+      properties:
+        CFBundleDisplayName: Daydream
+        UIAppFonts:
+          - PixelifySans.ttf
+        UILaunchScreen: {}
+        GIDClientID: REPLACE_WITH_GOOGLE_IOS_CLIENT_ID
+        NSPhotoLibraryUsageDescription: "Review your photos and videos on-device and delete only the items you confirm."
+        UIBackgroundModes:
+          - audio
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLSchemes:
+              - com.googleusercontent.apps.replace-with-your-reversed-client-id
+          - CFBundleURLSchemes:
+              - daydreamhub
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+  DaydreamHubKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DaydreamHubKeyboard
+      - path: DaydreamHub/Fonts/PixelifySans.ttf
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alyssa.DaydreamHub.Keyboard
+        CODE_SIGN_ENTITLEMENTS: DaydreamHubKeyboard/Keyboard.entitlements
+    info:
+      path: DaydreamHubKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Daydream Keyboard
+        UIAppFonts:
+          - PixelifySans.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            PrimaryLanguage: en-US
+            IsASCIICapable: true
+            RequestsOpenAccess: true
+  DaydreamHubWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: DaydreamHubWidget
+      - path: DaydreamHub/App/PixelArt.swift
+      - path: DaydreamHub/WidgetsSupport/MusicWidgetState.swift
+      - path: DaydreamHub/WidgetsSupport/MusicWidgetControlIntent.swift
+      - path: DaydreamHub/Fonts/PixelifySans.ttf
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alyssa.DaydreamHub.Widget
+        CODE_SIGN_ENTITLEMENTS: DaydreamHubWidget/Widget.entitlements
+    info:
+      path: DaydreamHubWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Daydream Quick Launcher
+        UIAppFonts:
+          - PixelifySans.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  DaydreamHubTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: DaydreamHubTests
+    dependencies:
+      - target: DaydreamHub
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alyssa.DaydreamHubTests
