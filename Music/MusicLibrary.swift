@@ -197,7 +197,14 @@ final class MusicLibrary: ObservableObject {
 
     func delete(_ track: MusicTrack) {
         if currentTrackID == track.id { stop() }
-        try? fm.removeItem(at: fileURL(for: track))
+        let url = fileURL(for: track)
+        if fm.fileExists(atPath: url.path) {
+            do { try fm.removeItem(at: url) }
+            catch {
+                errorMessage = "Couldn't remove \(track.title) from device storage: \(error.localizedDescription). The song remains in Songs so you can try again."
+                return
+            }
+        }
         tracks.removeAll { $0.id == track.id }
         store.purge(trackID: track.id)
         commitPlaylists()

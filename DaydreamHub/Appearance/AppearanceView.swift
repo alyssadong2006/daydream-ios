@@ -108,7 +108,7 @@ struct AppearanceView: View {
 // MARK: - Keyboard customization
 
 private enum KeyboardStore {
-    static let suiteName = "group.com.alyssa.DaydreamHub"
+    static let suiteName = DaydreamAppGroup.identifier
     static let defaults = UserDefaults(suiteName: suiteName) ?? .standard
     private static let keys = ["keyboardTheme", "keyboardBackgroundHex", "keyboardKeyHex", "keyboardInkHex",
                                "keyboardBackdrop", "keyboardFont", "keyboardKeySize",
@@ -134,18 +134,17 @@ private enum KeyboardStore {
     }
 }
 
-private enum KeyboardPhotoStore {
+enum KeyboardPhotoStore {
     static let fileName = "keyboard-background.jpg"
     static let maxSize = CGSize(width: 1200, height: 800)
 
     enum StoreError: LocalizedError {
-        case noContainer, unreadable, encodeFailed
+        case unreadable, encodeFailed, noLocalStorage
         var errorDescription: String? {
             switch self {
-            case .noContainer:
-                return "The shared App Group container isn't available, so the keyboard can't see a photo. Install a build signed with the App Group capability (group.com.alyssa.DaydreamHub) on a device or simulator, then try again. Your keyboard background was not changed."
             case .unreadable: return "Choose a photo or image file that iOS can open."
             case .encodeFailed: return "Couldn't prepare that image. Try a different one."
+            case .noLocalStorage: return "Couldn't access this app's local photo storage. Try again later."
             }
         }
     }
@@ -160,17 +159,30 @@ private enum KeyboardPhotoStore {
         return base.appendingPathComponent(fileName)
     }
 
-    static func load() -> UIImage? {
-        guard let url else { return nil }
-        if let data = try? Data(contentsOf: url) { return UIImage(data: data) }
-        guard let backup = localBackupURL, let data = try? Data(contentsOf: backup) else { return nil }
-        try? data.write(to: url, options: .atomic)
-        return UIImage(data: data)
+    static func load() -> UIImage? { load(sharedURL: url, backupURL: localBackupURL) }
+
+    static func load(sharedURL: URL?, backupURL: URL?) -> UIImage? {
+        if let backup = backupURL, let data = try? Data(contentsOf: backup),
+           let image = UIImage(data: data) {
+            if let sharedURL { try? data.write(to: sharedURL, options: .atomic) }
+            return image
+        }
+        guard let sharedURL, let data = try? Data(contentsOf: sharedURL),
+              let image = UIImage(data: data) else { return nil }
+        if let backup = backupURL {
+            try? FileManager.default.createDirectory(at: backup.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: backup, options: .atomic)
+        }
+        return image
     }
 
     /// Resizes to fit within 1200x800 (never upscales) and writes JPEG atomically. Local only.
     static func save(_ data: Data) throws -> UIImage {
-        guard let url else { throw StoreError.noContainer }
+        guard let backup = localBackupURL else { throw StoreError.noLocalStorage }
+        return try save(data, backup: backup, sharedURL: url)
+    }
+
+    static func save(_ data: Data, backup: URL, sharedURL: URL?) throws -> UIImage {
         guard let src = CGImageSourceCreateWithData(data as CFData, nil),
               let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, [
                   kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -186,8 +198,9 @@ private enum KeyboardPhotoStore {
             UIImage(cgImage: cg).draw(in: CGRect(origin: .zero, size: size))
         }
         guard let jpeg = out.jpegData(compressionQuality: 0.75) else { throw StoreError.encodeFailed }
-        try jpeg.write(to: url, options: .atomic)
-        if let backup = localBackupURL { try? jpeg.write(to: backup, options: .atomic) }
+        try FileManager.default.createDirectory(at: backup.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try jpeg.write(to: backup, options: .atomic)
+        if let sharedURL { try? jpeg.write(to: sharedURL, options: .atomic) }
         return out
     }
 
@@ -284,7 +297,7 @@ struct KeyboardGuideView: View {
         do {
             let img = try await Task.detached(priority: .userInitiated) { try KeyboardPhotoStore.save(data) }.value
             photo = img; backdrop = "photo"; photoError = nil
-            photoNotice = "Photo saved to the shared App Group file. The keyboard only shows it once Allow Full Access is on and you switch away from the keyboard and back."
+            photoNotice = "Photo saved for preview. The live keyboard also needs a shared App Group and Allow Full Access; switch to another keyboard and back to reload it."
         } catch {
             photoNotice = nil
             photoError = error.localizedDescription
@@ -380,7 +393,7 @@ struct KeyboardGuideView: View {
                         if let photoNotice {
                             Text(photoNotice).pixelBody(size: 12).opacity(0.85)
                         }
-                        Text("The photo is resized on this device (max 1200×800) and stored only in the shared App Group container. It is never uploaded.")
+                        Text("The photo is resized on this device (max 1200×800) and stored locally for preview. When a shared App Group is available it is also copied there for the keyboard. It is never uploaded.")
                             .pixelBody(size: 12).opacity(0.75)
                         Text("Font").pixelBody(size: 13)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {

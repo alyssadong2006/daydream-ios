@@ -59,7 +59,7 @@ struct PhotoCleanupView: View {
                 }
                 .padding(10).photoCard().padding(.horizontal)
             }
-            Text("Left = add to Review • Right = keep & move on")
+            Text("Swipes don't delete. Left = mark for Review • Right = keep. Tap Review to delete marked photos.")
                 .font(PhotoTheme.font(15, .body)).foregroundStyle(PhotoTheme.ink).multilineTextAlignment(.center).padding(.horizontal)
             Text("\(model.reviewedCount) of \(model.totalCount) reviewed • \(model.remainingCount) left • \(model.pendingIDs.count) marked")
                 .font(PhotoTheme.font(13, .caption)).foregroundStyle(PhotoTheme.ink.opacity(0.8))

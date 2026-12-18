@@ -21,7 +21,7 @@ private struct KeyboardConfig {
     var customFontStamp: Date? = nil
     var customFontProblem: String? = nil
 
-    static let suite = "group.com.alyssa.DaydreamHub"
+    static let suite = DaydreamAppGroup.identifier
 
     static func preset(_ name: String) -> (bg: String, key: String, ink: String) {
         switch name {

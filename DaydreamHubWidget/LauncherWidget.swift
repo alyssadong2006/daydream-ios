@@ -71,7 +71,7 @@ private struct Palette {
             ink = Color(red: 0.34, green: 0.27, blue: 0.39)
             border = Color(red: 0.54, green: 0.43, blue: 0.51)
         case .personal:
-            let settings = UserDefaults(suiteName: "group.com.alyssa.DaydreamHub")
+            let settings = UserDefaults(suiteName: DaydreamAppGroup.identifier)
             bg = Color(widgetHex: settings?.string(forKey: "widgetBackgroundHex")) ?? Color(red: 1, green: 0.94, blue: 0.97)
             tile = Color(widgetHex: settings?.string(forKey: "widgetTileHex")) ?? Color(red: 1, green: 0.84, blue: 0.91)
             ink = Color(widgetHex: settings?.string(forKey: "widgetInkHex")) ?? Color(red: 0.29, green: 0.21, blue: 0.38)

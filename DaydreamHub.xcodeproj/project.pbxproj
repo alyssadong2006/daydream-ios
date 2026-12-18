@@ -22,6 +22,7 @@
 		3A308B0364F97EC51096E14C /* BirthdayBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D984EA0A98811EE499364C7 /* BirthdayBackup.swift */; };
 		3D31B33DA8382240058A611B /* WidgetStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FEE1778392949E0E2E22401 /* WidgetStudioView.swift */; };
 		4054F7004B6E7457D624493A /* PixelWallpaper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81CB9666C0106CAA369EB514 /* PixelWallpaper.swift */; };
+		42BB18E767A7E8AC871C75A7 /* DaydreamAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */; };
 		442A47BEF2C2E9F940A99011 /* MusicWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A908846B325E82D9D638B2 /* MusicWidget.swift */; };
 		46A268D7D0129B617F40F082 /* PixelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE500686468D2117E1795A0 /* PixelArt.swift */; };
 		479CFED1BF5E12A963E2E511 /* WidgetBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */; };
@@ -30,6 +31,7 @@
 		5D68F7CE9C1C10E54D219796 /* PixelifySans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */; };
 		5E308907398F988FEB438121 /* Birthday.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F27C4E5520E8B9F063B024A /* Birthday.swift */; };
 		650C571B2000B5B4A5300428 /* LauncherWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F83F0D77D83F1EF392478CD4 /* LauncherWidget.swift */; };
+		68A4B18C284D6F06FD17B4C5 /* KeyboardPhotoStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */; };
 		6AC768579DE9CD05F35818CE /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 79ABFC0FAA15500DFA4122C3 /* GoogleSignIn */; };
 		6B7B118F47DA64DA5A51252A /* MusicWidgetState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */; };
 		6BED1F95A3DB923B7EE9270A /* DaydreamHubKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 265DA3CB27C4BE2625177F25 /* DaydreamHubKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -39,7 +41,10 @@
 		851BDAFA1806FAFB0F1936BE /* MusicView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34254D3773791D4E2C7349CB /* MusicView.swift */; };
 		8A87E0F445D5FAB33971C68E /* PixelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE500686468D2117E1795A0 /* PixelArt.swift */; };
 		8EFBD7990C680B86834D6419 /* PixelifySans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */; };
+		93667623D23D5A01332D1027 /* DaydreamAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */; };
+		9836AB14A905B3E922CC1D14 /* DaydreamAppGroupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */; };
 		9D1CE17E85C087FA74B90373 /* YouTubeImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D775B1C86392D83C3DBE0991 /* YouTubeImportView.swift */; };
+		A1416E1211A5A78ADD5023D5 /* DaydreamAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */; };
 		B2CFAB3BBAB69C43EF641CF2 /* YouTubeKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF628D590662ABED63C2AF2D /* YouTubeKit */; };
 		B9FD6690CEB1EAE376BC5B6E /* WidgetRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */; };
 		BA7A7BB675623BC26998E618 /* BirthdaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9C543BCC9D774D9A121B12 /* BirthdaysView.swift */; };
@@ -122,6 +127,7 @@
 		7EE500686468D2117E1795A0 /* PixelArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelArt.swift; sourceTree = "<group>"; };
 		81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayBackupTests.swift; sourceTree = "<group>"; };
 		81CB9666C0106CAA369EB514 /* PixelWallpaper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PixelWallpaper.swift; sourceTree = "<group>"; };
+		8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamAppGroupTests.swift; sourceTree = "<group>"; };
 		91185F7B0FE687909BE5425F /* DaydreamHub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DaydreamHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		927315FAFA189C72A27BE7CC /* DaydreamHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamHubApp.swift; sourceTree = "<group>"; };
 		A0A7E979C0B018386A2A435F /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
@@ -131,11 +137,13 @@
 		B421B067AFF94C546227B4FC /* MusicPlaylist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicPlaylist.swift; sourceTree = "<group>"; };
 		BF10E2853B642345522ECF80 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarService.swift; sourceTree = "<group>"; };
+		C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPhotoStoreTests.swift; sourceTree = "<group>"; };
 		C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamHubWidgetBundle.swift; sourceTree = "<group>"; };
 		D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCleanupView.swift; sourceTree = "<group>"; };
 		D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeURLTests.swift; sourceTree = "<group>"; };
 		D1A6522B255C6F3F3DB01913 /* PhotoCleanupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCleanupModel.swift; sourceTree = "<group>"; };
 		D775B1C86392D83C3DBE0991 /* YouTubeImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeImportView.swift; sourceTree = "<group>"; };
+		D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamAppGroup.swift; sourceTree = "<group>"; };
 		D9CF9D00F2E3F14BF827E613 /* DaydreamHubTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DaydreamHubTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EEE3A886BED8730B8D8DF9B5 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetRouteTests.swift; sourceTree = "<group>"; };
@@ -194,6 +202,7 @@
 		2A6AA290C2D8E7CCB7B4D59D /* WidgetsSupport */ = {
 			isa = PBXGroup;
 			children = (
+				D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */,
 				FF0AADA7A709FEB9694DA745 /* MusicWidgetControlIntent.swift */,
 				612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */,
 			);
@@ -298,7 +307,9 @@
 			children = (
 				81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */,
 				27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */,
+				8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */,
 				49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */,
+				C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */,
 				B124DB6E929724FF7CCC4DEE /* MusicPlaylistTests.swift */,
 				EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */,
 				D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */,
@@ -479,7 +490,9 @@
 			files = (
 				1D6EEA76022D77860848C1C3 /* BirthdayBackupTests.swift in Sources */,
 				0A2150447CAC4C947AED1A96 /* BirthdayMathTests.swift in Sources */,
+				9836AB14A905B3E922CC1D14 /* DaydreamAppGroupTests.swift in Sources */,
 				D268EC7D043315566F6A726C /* KeyboardFontTests.swift in Sources */,
+				68A4B18C284D6F06FD17B4C5 /* KeyboardPhotoStoreTests.swift in Sources */,
 				353A9BBEB1989B20E775359D /* MusicPlaylistTests.swift in Sources */,
 				B9FD6690CEB1EAE376BC5B6E /* WidgetRouteTests.swift in Sources */,
 				19D9A3D67C1330E2E1B64DCF /* YouTubeURLTests.swift in Sources */,
@@ -490,6 +503,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				93667623D23D5A01332D1027 /* DaydreamAppGroup.swift in Sources */,
 				DB135C387D88C531487458FA /* KeyboardViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -498,6 +512,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1416E1211A5A78ADD5023D5 /* DaydreamAppGroup.swift in Sources */,
 				FA8E86EA8C19B672B20513D5 /* DaydreamHubWidgetBundle.swift in Sources */,
 				791ABCAB64BEC95A1CC441CC /* LauncherIntent.swift in Sources */,
 				650C571B2000B5B4A5300428 /* LauncherWidget.swift in Sources */,
@@ -520,6 +535,7 @@
 				D7CCA61084FAB8A3ACC94825 /* BirthdayStore.swift in Sources */,
 				BA7A7BB675623BC26998E618 /* BirthdaysView.swift in Sources */,
 				14FB8389ADD821BC2306500D /* DashboardView.swift in Sources */,
+				42BB18E767A7E8AC871C75A7 /* DaydreamAppGroup.swift in Sources */,
 				118DF7DFF328D34A6AAB3254 /* DaydreamHubApp.swift in Sources */,
 				F0851433C043FB0332A82560 /* GoogleCalendarService.swift in Sources */,
 				256895C6FEAB04DB0E1B8C86 /* KeyboardFontStore.swift in Sources */,

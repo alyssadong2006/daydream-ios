@@ -66,6 +66,7 @@ targets:
     platform: iOS
     sources:
       - path: DaydreamHubKeyboard
+      - path: DaydreamHub/WidgetsSupport/DaydreamAppGroup.swift
       - path: DaydreamHub/Fonts/PixelifySans.ttf
         buildPhase: resources
     settings:
@@ -90,6 +91,7 @@ targets:
     platform: iOS
     sources:
       - path: DaydreamHubWidget
+      - path: DaydreamHub/WidgetsSupport/DaydreamAppGroup.swift
       - path: DaydreamHub/App/PixelArt.swift
       - path: DaydreamHub/WidgetsSupport/MusicWidgetState.swift
       - path: DaydreamHub/WidgetsSupport/MusicWidgetControlIntent.swift

@@ -2,8 +2,28 @@ import SwiftUI
 import WidgetKit
 
 private enum StudioStore {
-    static let group = "group.com.alyssa.DaydreamHub"
+    static let group = DaydreamAppGroup.identifier
     static let defaults = UserDefaults(suiteName: group) ?? .standard
+    private static let keys = ["widgetBackgroundHex", "widgetTileHex", "widgetInkHex", "widgetBorderHex"]
+
+    static func restoreIfNeeded() {
+        guard let shared = UserDefaults(suiteName: group) else { return }
+        for key in keys where shared.object(forKey: key) == nil {
+            // Older iloader builds fell back to the app's private defaults.
+            if let saved = UserDefaults.standard.object(forKey: "savedWidget.\(key)")
+                ?? UserDefaults.standard.object(forKey: key) {
+                shared.set(saved, forKey: key)
+            }
+        }
+    }
+
+    static func backUp() {
+        for key in keys {
+            if let value = defaults.object(forKey: key) {
+                UserDefaults.standard.set(value, forKey: "savedWidget.\(key)")
+            }
+        }
+    }
 }
 
 private extension Color {
@@ -101,10 +121,11 @@ struct WidgetStudioView: View {
         .background { PixelWallpaper().ignoresSafeArea() }
         .navigationTitle("Widget Studio")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: backgroundHex) { _, _ in refreshSoon() }
-        .onChange(of: tileHex) { _, _ in refreshSoon() }
-        .onChange(of: inkHex) { _, _ in refreshSoon() }
-        .onChange(of: borderHex) { _, _ in refreshSoon() }
+        .onAppear { StudioStore.restoreIfNeeded() }
+        .onChange(of: backgroundHex) { _, _ in StudioStore.backUp(); refreshSoon() }
+        .onChange(of: tileHex) { _, _ in StudioStore.backUp(); refreshSoon() }
+        .onChange(of: inkHex) { _, _ in StudioStore.backUp(); refreshSoon() }
+        .onChange(of: borderHex) { _, _ in StudioStore.backUp(); refreshSoon() }
         .onDisappear { refreshTask?.cancel() }
     }
 

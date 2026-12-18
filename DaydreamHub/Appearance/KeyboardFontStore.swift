@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 /// Custom keyboard font storage shared with the keyboard extension through the App Group.
 /// Local only: no network access. Files come solely from the user's fileImporter selection.
 enum KeyboardFontStore {
-    static let suiteName = "group.com.alyssa.DaydreamHub"
+    static let suiteName = DaydreamAppGroup.identifier
     static let fontKey = "keyboardFont"
     static let fileKey = "keyboardCustomFontFile"
     static let nameKey = "keyboardCustomFontName"
@@ -28,7 +28,7 @@ enum KeyboardFontStore {
         var errorDescription: String? {
             switch self {
             case .noContainer:
-                return "The shared App Group container isn't available, so the keyboard can't see a custom font. Install a build signed with the App Group capability (group.com.alyssa.DaydreamHub), then try again. Your keyboard font was not changed."
+                return "The shared App Group container isn't available, so the keyboard can't see a custom font. Check that your app and keyboard are signed with the same App Group, then try again. Your keyboard font was not changed."
             case .tooLarge: return "That font file is larger than 5 MB. Choose a smaller .ttf or .otf file."
             case .empty: return "That file is empty."
             case .notOTFTTF: return "Only .ttf and .otf font files are supported (not .ttc, .woff or other formats)."

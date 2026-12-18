@@ -1,7 +1,7 @@
 import Foundation
 
 struct MusicWidgetState: Codable, Equatable {
-    static let suiteName = "group.com.alyssa.DaydreamHub"
+    static let suiteName = DaydreamAppGroup.identifier
     static let key = "musicWidgetState"
     static let staleInterval: TimeInterval = 3600
     static let widgetKind = "DaydreamMusic"
