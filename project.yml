@@ -48,7 +48,7 @@ targets:
         UIAppFonts:
           - PixelifySans.ttf
         UILaunchScreen: {}
-        GIDClientID: REPLACE_WITH_GOOGLE_IOS_CLIENT_ID
+        GIDClientID: 199403493367-a9nfccog5oi4e2mt69814tpf4re913qc.apps.googleusercontent.com
         NSPhotoLibraryUsageDescription: "Review your photos and videos on-device and delete only the items you confirm."
         UIBackgroundModes:
           - audio
@@ -56,7 +56,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         CFBundleURLTypes:
           - CFBundleURLSchemes:
-              - com.googleusercontent.apps.replace-with-your-reversed-client-id
+              - com.googleusercontent.apps.199403493367-a9nfccog5oi4e2mt69814tpf4re913qc
           - CFBundleURLSchemes:
               - daydreamhub
         NSAppTransportSecurity:

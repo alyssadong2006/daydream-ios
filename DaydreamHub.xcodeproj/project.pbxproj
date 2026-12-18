@@ -43,6 +43,7 @@
 		8EFBD7990C680B86834D6419 /* PixelifySans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1FBCBB45D9B7C3F5EBE57764 /* PixelifySans.ttf */; };
 		93667623D23D5A01332D1027 /* DaydreamAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */; };
 		9836AB14A905B3E922CC1D14 /* DaydreamAppGroupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */; };
+		9AABFAEDB397BC3E36EA4A9A /* GoogleConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A89DAA4AB292C3E895D242 /* GoogleConfigurationTests.swift */; };
 		9D1CE17E85C087FA74B90373 /* YouTubeImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D775B1C86392D83C3DBE0991 /* YouTubeImportView.swift */; };
 		A1416E1211A5A78ADD5023D5 /* DaydreamAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */; };
 		B2CFAB3BBAB69C43EF641CF2 /* YouTubeKit in Frameworks */ = {isa = PBXBuildFile; productRef = CF628D590662ABED63C2AF2D /* YouTubeKit */; };
@@ -130,6 +131,7 @@
 		8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamAppGroupTests.swift; sourceTree = "<group>"; };
 		91185F7B0FE687909BE5425F /* DaydreamHub.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DaydreamHub.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		927315FAFA189C72A27BE7CC /* DaydreamHubApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamHubApp.swift; sourceTree = "<group>"; };
+		94A89DAA4AB292C3E895D242 /* GoogleConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleConfigurationTests.swift; sourceTree = "<group>"; };
 		A0A7E979C0B018386A2A435F /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBackdrop.swift; sourceTree = "<group>"; };
 		AE92A817A842BF17206DAB7E /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
@@ -308,6 +310,7 @@
 				81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */,
 				27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */,
 				8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */,
+				94A89DAA4AB292C3E895D242 /* GoogleConfigurationTests.swift */,
 				49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */,
 				C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */,
 				B124DB6E929724FF7CCC4DEE /* MusicPlaylistTests.swift */,
@@ -491,6 +494,7 @@
 				1D6EEA76022D77860848C1C3 /* BirthdayBackupTests.swift in Sources */,
 				0A2150447CAC4C947AED1A96 /* BirthdayMathTests.swift in Sources */,
 				9836AB14A905B3E922CC1D14 /* DaydreamAppGroupTests.swift in Sources */,
+				9AABFAEDB397BC3E36EA4A9A /* GoogleConfigurationTests.swift in Sources */,
 				D268EC7D043315566F6A726C /* KeyboardFontTests.swift in Sources */,
 				68A4B18C284D6F06FD17B4C5 /* KeyboardPhotoStoreTests.swift in Sources */,
 				353A9BBEB1989B20E775359D /* MusicPlaylistTests.swift in Sources */,

@@ -23,7 +23,7 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.replace-with-your-reversed-client-id</string>
+				<string>com.googleusercontent.apps.199403493367-a9nfccog5oi4e2mt69814tpf4re913qc</string>
 			</array>
 		</dict>
 		<dict>
@@ -36,7 +36,7 @@
 	<key>CFBundleVersion</key>
 	<string>1</string>
 	<key>GIDClientID</key>
-	<string>REPLACE_WITH_GOOGLE_IOS_CLIENT_ID</string>
+	<string>199403493367-a9nfccog5oi4e2mt69814tpf4re913qc.apps.googleusercontent.com</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
