@@ -44,6 +44,7 @@ targets:
       path: DaydreamHub/Info.plist
       properties:
         CFBundleDisplayName: Daydream
+        UIUserInterfaceStyle: Light
         UIAppFonts:
           - PixelifySans.ttf
         UILaunchScreen: {}

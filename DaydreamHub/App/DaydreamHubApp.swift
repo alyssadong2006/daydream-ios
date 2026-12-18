@@ -11,6 +11,7 @@ struct DaydreamHubApp: App {
     var body: some Scene {
         WindowGroup {
             DashboardView(birthdays: birthdays, music: music, google: google, deepLink: $pendingShortcut)
+                .preferredColorScheme(.light)
                 .onOpenURL { url in
                     if url.scheme?.lowercased() == "daydreamhub", let host = url.host?.lowercased(),
                        let destination = HubRoute(rawValue: host) {
