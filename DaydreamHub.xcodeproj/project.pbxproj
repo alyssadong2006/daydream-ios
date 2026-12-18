@@ -26,6 +26,7 @@
 		42BB18E767A7E8AC871C75A7 /* DaydreamAppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A8F4A7C206D9FB64E01A62 /* DaydreamAppGroup.swift */; };
 		442A47BEF2C2E9F940A99011 /* MusicWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18A908846B325E82D9D638B2 /* MusicWidget.swift */; };
 		46A268D7D0129B617F40F082 /* PixelArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EE500686468D2117E1795A0 /* PixelArt.swift */; };
+		47448D9FA2076C4AACB7B2D5 /* GoogleCalendarDeleteSafety.swift in Sources */ = {isa = PBXBuildFile; fileRef = 360129F1BB3F16C59FCCA23A /* GoogleCalendarDeleteSafety.swift */; };
 		479CFED1BF5E12A963E2E511 /* WidgetBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */; };
 		47A8B6529C9A8ED091643CCB /* MusicPlaylist.swift in Sources */ = {isa = PBXBuildFile; fileRef = B421B067AFF94C546227B4FC /* MusicPlaylist.swift */; };
 		4D68DBCCB8CBF182B95B30DB /* YouTubeAudioImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0964E27776521BAC4AC2D539 /* YouTubeAudioImporter.swift */; };
@@ -59,6 +60,7 @@
 		D7CCA61084FAB8A3ACC94825 /* BirthdayStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422DBB0C05378AF9DCE9A672 /* BirthdayStore.swift */; };
 		DB135C387D88C531487458FA /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69F1C2C93B223972C901EDD /* KeyboardViewController.swift */; };
 		E24871CBC8520D0128D2B187 /* PhotoCleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */; };
+		EC2C681F3160274C6AC7F9B2 /* PhotoTimelineFilterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6380B6A6C6ED1401FD7B6448 /* PhotoTimelineFilterTests.swift */; };
 		F0851433C043FB0332A82560 /* GoogleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */; };
 		FA8E86EA8C19B672B20513D5 /* DaydreamHubWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */; };
 		FFDEDB075EA0800B6BE79126 /* GoogleCalendarDeleteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91B502F18665620784B18A9 /* GoogleCalendarDeleteTests.swift */; };
@@ -117,6 +119,7 @@
 		27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayMathTests.swift; sourceTree = "<group>"; };
 		28EACE0B1BFDA23AB86127A5 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		34254D3773791D4E2C7349CB /* MusicView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicView.swift; sourceTree = "<group>"; };
+		360129F1BB3F16C59FCCA23A /* GoogleCalendarDeleteSafety.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarDeleteSafety.swift; sourceTree = "<group>"; };
 		3720B7EB22E0697DF3C263C0 /* Keyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboard.entitlements; sourceTree = "<group>"; };
 		3D984EA0A98811EE499364C7 /* BirthdayBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayBackup.swift; sourceTree = "<group>"; };
 		422DBB0C05378AF9DCE9A672 /* BirthdayStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdayStore.swift; sourceTree = "<group>"; };
@@ -125,6 +128,7 @@
 		4E611CF61D076FE7DBD31AC4 /* KeyboardFontStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardFontStore.swift; sourceTree = "<group>"; };
 		5154DB294083893F522E8629 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		612DAD600BF4902F458CEFB5 /* MusicWidgetState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicWidgetState.swift; sourceTree = "<group>"; };
+		6380B6A6C6ED1401FD7B6448 /* PhotoTimelineFilterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoTimelineFilterTests.swift; sourceTree = "<group>"; };
 		66328ED27B4B70B721A2F0CF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6F27C4E5520E8B9F063B024A /* Birthday.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Birthday.swift; sourceTree = "<group>"; };
 		6F9C543BCC9D774D9A121B12 /* BirthdaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BirthdaysView.swift; sourceTree = "<group>"; };
@@ -319,6 +323,7 @@
 				49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */,
 				C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */,
 				B124DB6E929724FF7CCC4DEE /* MusicPlaylistTests.swift */,
+				6380B6A6C6ED1401FD7B6448 /* PhotoTimelineFilterTests.swift */,
 				02C220A4FF9A283F5916D2B6 /* WidgetActionTests.swift */,
 				EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */,
 				D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */,
@@ -340,6 +345,7 @@
 		FA3C44DF0ED9A4022787B169 /* GoogleCalendar */ = {
 			isa = PBXGroup;
 			children = (
+				360129F1BB3F16C59FCCA23A /* GoogleCalendarDeleteSafety.swift */,
 				C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */,
 			);
 			path = GoogleCalendar;
@@ -505,6 +511,7 @@
 				D268EC7D043315566F6A726C /* KeyboardFontTests.swift in Sources */,
 				68A4B18C284D6F06FD17B4C5 /* KeyboardPhotoStoreTests.swift in Sources */,
 				353A9BBEB1989B20E775359D /* MusicPlaylistTests.swift in Sources */,
+				EC2C681F3160274C6AC7F9B2 /* PhotoTimelineFilterTests.swift in Sources */,
 				387D2E1812322DC044F29C66 /* WidgetActionTests.swift in Sources */,
 				B9FD6690CEB1EAE376BC5B6E /* WidgetRouteTests.swift in Sources */,
 				19D9A3D67C1330E2E1B64DCF /* YouTubeURLTests.swift in Sources */,
@@ -549,6 +556,7 @@
 				14FB8389ADD821BC2306500D /* DashboardView.swift in Sources */,
 				42BB18E767A7E8AC871C75A7 /* DaydreamAppGroup.swift in Sources */,
 				118DF7DFF328D34A6AAB3254 /* DaydreamHubApp.swift in Sources */,
+				47448D9FA2076C4AACB7B2D5 /* GoogleCalendarDeleteSafety.swift in Sources */,
 				F0851433C043FB0332A82560 /* GoogleCalendarService.swift in Sources */,
 				256895C6FEAB04DB0E1B8C86 /* KeyboardFontStore.swift in Sources */,
 				7BA80BF9963F9D2CE5D9E14F /* MusicLibrary.swift in Sources */,

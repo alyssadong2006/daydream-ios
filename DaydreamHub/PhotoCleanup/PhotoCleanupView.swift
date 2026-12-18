@@ -5,6 +5,8 @@ import AVKit
 struct PhotoCleanupView: View {
     @StateObject private var model = PhotoCleanupModel()
     @State private var showReview = false
+    @State private var showStartDate = false
+    @State private var selectedStartDate = Date()
 
     var body: some View {
         Group {
@@ -31,6 +33,28 @@ struct PhotoCleanupView: View {
         }
         .sheet(isPresented: $showReview) {
             NavigationStack { PhotoReviewView(model: model) }
+        }
+        .sheet(isPresented: $showStartDate) {
+            NavigationStack {
+                Form {
+                    DatePicker("Start from", selection: $selectedStartDate,
+                               in: (Calendar.current.date(from: DateComponents(year: 1900, month: 1, day: 1)) ?? .distantPast)...Date(),
+                               displayedComponents: .date)
+                    Text("Show photos and videos from this day, then move backward to older items. Your marked items stay in Review.")
+                        .font(.footnote)
+                }
+                .navigationTitle("Start from date")
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) { Button("Cancel") { showStartDate = false } }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Start here") {
+                            model.setStartDate(selectedStartDate)
+                            showStartDate = false
+                        }
+                    }
+                }
+            }
+            .presentationDetents([.medium])
         }
         .onAppear { model.start() }
     }
@@ -59,6 +83,24 @@ struct PhotoCleanupView: View {
                 }
                 .padding(10).photoCard().padding(.horizontal)
             }
+            HStack {
+                Button {
+                    selectedStartDate = model.startDate ?? Date()
+                    showStartDate = true
+                } label: {
+                    Label(model.startDate.map { "From \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "Start from date",
+                          systemImage: "calendar")
+                }
+                .disabled(model.isDeleting)
+                Spacer(minLength: 6)
+                if model.startDate != nil {
+                    Button("Latest") { model.setStartDate(nil) }
+                        .disabled(model.isDeleting)
+                }
+            }
+            .font(PhotoTheme.font(14, .body))
+            .buttonStyle(.bordered)
+            .padding(.horizontal)
             Text("Swipes don't delete. Left = mark for Review • Right = keep. Tap Review to delete marked photos.")
                 .font(PhotoTheme.font(15, .body)).foregroundStyle(PhotoTheme.ink).multilineTextAlignment(.center).padding(.horizontal)
             Text("\(model.reviewedCount) of \(model.totalCount) reviewed • \(model.remainingCount) left • \(model.pendingIDs.count) marked")
@@ -75,7 +117,10 @@ struct PhotoCleanupView: View {
                 Spacer()
                 VStack(spacing: 10) {
                     PixelArt.photos().frame(width: 88, height: 88)
-                    Text(model.totalCount == 0 ? "No photos or videos available. Check your Photos access in Settings." : "All accessible photos reviewed!")
+                    Text(model.totalCount == 0
+                         ? (model.startDate == nil ? "No photos or videos available. Check your Photos access in Settings."
+                            : "No accessible photos on or before this date. Choose a later start date or Latest.")
+                         : "All accessible photos reviewed!")
                         .font(PhotoTheme.font(18, .headline)).foregroundStyle(PhotoTheme.ink).multilineTextAlignment(.center)
                     if !model.pendingIDs.isEmpty {
                         Button("Review \(model.pendingIDs.count) marked") { showReview = true }

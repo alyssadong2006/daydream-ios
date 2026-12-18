@@ -7,6 +7,15 @@ final class BirthdayStore: ObservableObject {
         didSet { if persistEnabled { save() } }
     }
     @Published var lastError: String?
+    private(set) var busyCalendarIDs = Set<UUID>()
+
+    func beginCalendarWork(id: UUID) -> Bool {
+        guard !busyCalendarIDs.contains(id) else { return false }
+        busyCalendarIDs.insert(id)
+        return true
+    }
+
+    func endCalendarWork(id: UUID) { busyCalendarIDs.remove(id) }
 
     private let fileURL: URL
     private var persistEnabled = false

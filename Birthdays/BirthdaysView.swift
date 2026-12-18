@@ -1,12 +1,22 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+private struct CalendarSyncAlert {
+    let message: String
+    let conflictID: UUID?
+
+    init(_ message: String, conflictID: UUID? = nil) {
+        self.message = message
+        self.conflictID = conflictID
+    }
+}
+
 struct BirthdaysView: View {
     @ObservedObject var store: BirthdayStore
     @ObservedObject var google: GoogleCalendarService
     @State private var editing: Birthday?
     @State private var showingNew = false
-    @State private var syncError: String?
+    @State private var syncAlert: CalendarSyncAlert?
     @State private var showingImporter = false
     @State private var showingGoogleSettings = false
     @State private var backupMessage: String?
@@ -113,9 +123,19 @@ struct BirthdaysView: View {
                     if google.isConnected { sync(birthday) }
                 }
             }
-            .alert("Calendar sync needs attention", isPresented: Binding(get: { syncError != nil }, set: { if !$0 { syncError = nil } })) {
-                Button("OK", role: .cancel) { syncError = nil }
-            } message: { Text(syncError ?? "") }
+            .alert("Calendar sync needs attention", isPresented: Binding(get: { syncAlert != nil }, set: {
+                if !$0 { syncAlert = nil }
+            })) {
+                if let id = syncAlert?.conflictID {
+                    Button("Remove linked event anyway", role: .destructive) {
+                        syncAlert = nil
+                        deleteAfterConflict(id: id)
+                    }
+                    Button("Keep both", role: .cancel) { syncAlert = nil }
+                } else {
+                    Button("OK", role: .cancel) { syncAlert = nil }
+                }
+            } message: { Text(syncAlert?.message ?? "") }
         }
         .background { PixelWallpaper().ignoresSafeArea() }
         .tint(Color(red: 0.60, green: 0.34, blue: 0.64))
@@ -130,6 +150,10 @@ struct BirthdaysView: View {
     }
 
     private func importBackup(_ result: Result<URL, Error>) {
+        guard store.busyCalendarIDs.isEmpty else {
+            backupMessage = "Wait for Google Calendar operations to finish before importing a birthday backup."
+            return
+        }
         switch result {
         case .failure(let error):
             backupMessage = "Import failed: \(error.localizedDescription)"
@@ -149,31 +173,69 @@ struct BirthdaysView: View {
 
     private func sync(_ birthday: Birthday) {
         guard google.isConnected else {
-            syncError = "Open Google Calendar from the Birthdays screen and connect your account first. Your birthday is saved locally."
+            syncAlert = CalendarSyncAlert("Open Google Calendar from the Birthdays screen and connect your account first. Your birthday is saved locally.")
+            return
+        }
+        guard store.beginCalendarWork(id: birthday.id) else {
+            syncAlert = CalendarSyncAlert("This birthday already has a Google Calendar operation in progress. Wait for it to finish.")
             return
         }
         Task {
+            defer { store.endCalendarWork(id: birthday.id) }
             do {
                 let (eventID, calendarID) = try await google.upsert(birthday)
                 guard var current = store.birthdays.first(where: { $0.id == birthday.id }) else { return }
                 current.googleEventID = eventID
                 current.googleCalendarID = calendarID
                 store.update(current)
-            } catch { syncError = "Saved locally, but Google Calendar was not updated: \(error.localizedDescription)" }
+            } catch { syncAlert = CalendarSyncAlert("Saved locally, but Google Calendar sync may not have finished: \(error.localizedDescription). Check Calendar before deleting this birthday.") }
         }
     }
 
     private func delete(_ birthday: Birthday) {
-        guard birthday.googleEventID != nil else { store.delete(id: birthday.id); return }
+        // A sheet can hold an older copy of the birthday while Google finishes linking it.
+        guard let current = store.birthdays.first(where: { $0.id == birthday.id }) else { return }
+        guard store.beginCalendarWork(id: current.id) else {
+            syncAlert = CalendarSyncAlert("Wait for the Google Calendar operation to finish before deleting this birthday.")
+            return
+        }
+        guard current.googleEventID != nil else {
+            store.delete(id: current.id)
+            store.endCalendarWork(id: current.id)
+            return
+        }
         guard google.isConnected else {
-            syncError = "Connect to Google before deleting this birthday. It is still saved so its calendar event is not orphaned."
+            store.endCalendarWork(id: current.id)
+            syncAlert = CalendarSyncAlert("Connect to Google before deleting this birthday. It is still saved so its calendar event is not orphaned.")
             return
         }
         Task {
+            defer { store.endCalendarWork(id: current.id) }
             do {
-                try await google.deleteFuture(birthday)
-                store.delete(id: birthday.id)
-            } catch { syncError = "The birthday was kept because future Google Calendar events could not be safely removed: \(error.localizedDescription)" }
+                try await google.deleteFuture(current)
+                store.delete(id: current.id)
+            } catch GoogleCalendarError.versionConflictForNewEvent {
+                syncAlert = CalendarSyncAlert("Google rejected its event-version check (412). Daydream kept both copies. If you choose Remove linked event anyway, Daydream will recheck the event's ownership and that it has no past occurrences or guests, then remove the entire series without Google's version check. A simultaneous Calendar edit might be lost. Otherwise choose Keep both.", conflictID: current.id)
+            } catch {
+                syncAlert = CalendarSyncAlert("The birthday was kept because future Google Calendar events could not be safely removed: \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func deleteAfterConflict(id: UUID) {
+        guard store.beginCalendarWork(id: id) else {
+            syncAlert = CalendarSyncAlert("Wait for the Google Calendar operation to finish before deleting this birthday.")
+            return
+        }
+        Task {
+            defer { store.endCalendarWork(id: id) }
+            guard let current = store.birthdays.first(where: { $0.id == id }) else { return }
+            do {
+                try await google.deleteNewEventAfterConflict(current)
+                store.delete(id: id)
+            } catch {
+                syncAlert = CalendarSyncAlert("The birthday was kept because Google could not confirm the linked event was safely removed: \(error.localizedDescription)")
+            }
         }
     }
 }

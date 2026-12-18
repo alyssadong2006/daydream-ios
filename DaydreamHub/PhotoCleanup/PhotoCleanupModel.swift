@@ -4,6 +4,13 @@ import UIKit
 
 enum PhotoSwipeDecision { case keep, pending }
 
+enum PhotoTimelineFilter {
+    /// Inclusive local calendar day; a Calendar date addition handles DST days correctly.
+    static func endExclusive(for day: Date, calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day))
+    }
+}
+
 enum PhotoDeleteOutcome: Equatable {
     case none
     case deleted(Int)
@@ -21,6 +28,7 @@ final class PhotoCleanupModel: NSObject, ObservableObject, PHPhotoLibraryChangeO
     @Published private(set) var totalCount = 0
     @Published private(set) var outcome: PhotoDeleteOutcome = .none
     @Published private(set) var isDeleting = false
+    @Published private(set) var startDate: Date? = UserDefaults.standard.object(forKey: "photoCleanupStartDate") as? Date
 
     private var fetchResult: PHFetchResult<PHAsset>?
     private var index = 0
@@ -30,7 +38,9 @@ final class PhotoCleanupModel: NSObject, ObservableObject, PHPhotoLibraryChangeO
 
     var canUndo: Bool { !history.isEmpty && !isDeleting }
     var hasAccess: Bool { status == .authorized || status == .limited }
-    var reviewedCount: Int { min(totalCount, keptIDs.count + pendingIDs.count) }
+    // The fetch result can change when the start date changes; only count decisions
+    // in the active timeline, not decisions from a different date range.
+    var reviewedCount: Int { min(totalCount, index) }
     var remainingCount: Int { max(0, totalCount - reviewedCount) }
 
     deinit { if observing { PHPhotoLibrary.shared().unregisterChangeObserver(self) } }
@@ -57,11 +67,26 @@ final class PhotoCleanupModel: NSObject, ObservableObject, PHPhotoLibraryChangeO
         reload()
     }
 
+    func setStartDate(_ date: Date?) {
+        guard !isDeleting else { return }
+        startDate = date.map { Calendar.current.startOfDay(for: $0) }
+        if let startDate { UserDefaults.standard.set(startDate, forKey: "photoCleanupStartDate") }
+        else { UserDefaults.standard.removeObject(forKey: "photoCleanupStartDate") }
+        reload()
+    }
+
     private func reload() {
         let options = PHFetchOptions()
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        options.predicate = NSPredicate(format: "mediaType == %d OR mediaType == %d",
-                                        PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+        let media = NSPredicate(format: "mediaType == %d OR mediaType == %d",
+                                PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+        if let startDate, let nextDay = PhotoTimelineFilter.endExclusive(for: startDate) {
+            options.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+                media, NSPredicate(format: "creationDate < %@", nextDay as NSDate)
+            ])
+        } else {
+            options.predicate = media
+        }
         let result = PHAsset.fetchAssets(with: options)
         fetchResult = result
         totalCount = result.count

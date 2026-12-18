@@ -17,6 +17,7 @@ enum GoogleCalendarError: LocalizedError {
     case invalidBirthday
     case http(Int, String)
     case unsafeToDelete(String)
+    case versionConflictForNewEvent
 
     var errorDescription: String? {
         switch self {
@@ -28,8 +29,11 @@ enum GoogleCalendarError: LocalizedError {
             if c == 412 {
                 return "Google Calendar's event version changed (412). Check the event in Google Calendar and try again; Daydream kept the local birthday."
             }
-            return "Google Calendar API error \(c): \(m)"
+            if c == 0 { return "Google Calendar error: \(m)" }
+            return "Google Calendar API error \(c). The birthday was kept; check your Calendar connection and try again later."
         case .unsafeToDelete(let why): return "Refusing to modify event safely: \(why)"
+        case .versionConflictForNewEvent:
+            return "Google rejected the version check for this Daydream-created event. It was not deleted. You may keep it, or explicitly approve removing the whole event after Daydream checks its ownership again."
         }
     }
 }
@@ -257,8 +261,13 @@ final class GoogleCalendarService: ObservableObject {
         let version = try Self.eventETag(event)
 
         if start >= next {
-            // No past occurrence exists: safe to delete the whole series.
-            _ = try await send("DELETE", path: path, body: nil, ifMatch: version)
+            // No past occurrence exists: try the conditional delete first. Google can reject
+            // it with 412 even immediately after a fresh GET; never bypass that silently.
+            do {
+                _ = try await send("DELETE", path: path, body: nil, ifMatch: version)
+            } catch GoogleCalendarError.http(let code, _) where code == 412 {
+                throw GoogleCalendarError.versionConflictForNewEvent
+            }
             status = "Deleted \(birthday.nickname)"
             return
         }
@@ -288,6 +297,30 @@ final class GoogleCalendarService: ObservableObject {
             throw GoogleCalendarError.unsafeToDelete("Google still reports future occurrences; inspect and remove any edited exceptions in Google Calendar")
         }
         status = "Removed future events for \(birthday.nickname)"
+    }
+
+    /// Explicitly approved fallback for an app-owned event with no historical occurrences.
+    /// Re-fetch and check exact ownership/content before an unconditional delete, then verify
+    /// Google reports it gone. Never use this for a series that has past birthdays.
+    func deleteNewEventAfterConflict(_ birthday: Birthday) async throws {
+        guard let eventID = birthday.googleEventID else {
+            throw GoogleCalendarError.unsafeToDelete("the birthday is not linked to a Google event")
+        }
+        let calendarID = birthday.googleCalendarID ?? defaultCalendarID
+        guard let event = try await getEvent(calendarID: calendarID, eventID: eventID) else {
+            status = "Event already removed"
+            return
+        }
+        guard GoogleCalendarDeleteSafety.mayRemoveEntireSeries(event, birthday: birthday) else {
+            throw GoogleCalendarError.unsafeToDelete("Google's event no longer matches this new Daydream birthday, has guests, or has past occurrences")
+        }
+        let path = "/calendars/\(enc(calendarID))/events/\(enc(eventID))"
+        _ = try await send("DELETE", path: path, body: nil)
+        if let remaining = try await getEvent(calendarID: calendarID, eventID: eventID),
+           (remaining["status"] as? String) != "cancelled" {
+            throw GoogleCalendarError.unsafeToDelete("Google still returns the event after deletion; keep the local birthday and check Calendar")
+        }
+        status = "Deleted \(birthday.nickname)"
     }
 
     // MARK: HTTP
