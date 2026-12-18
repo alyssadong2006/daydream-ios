@@ -195,6 +195,57 @@ final class MusicLibrary: ObservableObject {
         publishWidgetState()
     }
 
+    /// Renames a saved song. Blank names are ignored; the audio file is untouched.
+    func rename(_ id: UUID, to title: String) {
+        let clean = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, let i = tracks.firstIndex(where: { $0.id == id }) else { return }
+        tracks[i].title = String(clean.prefix(300))
+        persist()
+        if currentTrackID == id { updateNowPlaying(); updateNowPlayingProgress() }
+        publishWidgetState()
+    }
+
+    /// Cuts a long silent ending off a saved song. Returns the seconds removed (0 if none).
+    @discardableResult
+    func removeSilentEnding(_ id: UUID) async throws -> Double {
+        guard let track = tracks.first(where: { $0.id == id }) else { return 0 }
+        let url = fileURL(for: track)
+        guard let trimmed = try await AudioTrimmer.trimSilentEnding(url) else { return 0 }
+        let wasCurrent = currentTrackID == id
+        if wasCurrent { stop() }
+        // Keep the original until the shorter copy is in place.
+        let stored = "\(track.id.uuidString).m4a"
+        let dest = musicDir.appendingPathComponent(stored)
+        let backup = musicDir.appendingPathComponent(".\(track.id.uuidString).original")
+        try? fm.removeItem(at: backup)
+        try fm.moveItem(at: url, to: backup)
+        do {
+            try fm.moveItem(at: trimmed.url, to: dest)
+        } catch {
+            try? fm.moveItem(at: backup, to: url)
+            try? fm.removeItem(at: trimmed.url)
+            throw error
+        }
+        try? fm.removeItem(at: backup)
+        let removed = track.duration - trimmed.duration
+        guard let i = tracks.firstIndex(where: { $0.id == id }) else { return removed }
+        tracks[i].fileName = stored
+        tracks[i].duration = trimmed.duration
+        persist()
+        publishWidgetState()
+        return max(0, removed)
+    }
+
+    /// Checks every song; returns how many were shortened.
+    func removeSilentEndingsFromAll() async -> (fixed: Int, failed: Int) {
+        var fixed = 0, failed = 0
+        for track in tracks {
+            do { if try await removeSilentEnding(track.id) > 0 { fixed += 1 } }
+            catch { failed += 1 }
+        }
+        return (fixed, failed)
+    }
+
     func delete(_ track: MusicTrack) {
         if currentTrackID == track.id { stop() }
         let url = fileURL(for: track)

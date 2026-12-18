@@ -12,6 +12,7 @@ struct DaydreamHubApp: App {
         WindowGroup {
             DashboardView(birthdays: birthdays, music: music, google: google, deepLink: $pendingShortcut)
                 .preferredColorScheme(.light)
+                .task { YouTubeImportQueue.shared.attach(music) }
                 .onOpenURL { url in
                     if url.scheme?.lowercased() == "daydreamhub", let host = url.host?.lowercased(),
                        let destination = HubRoute(rawValue: host) {

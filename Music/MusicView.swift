@@ -11,6 +11,11 @@ struct MusicView: View {
     @State private var newPlaylistName = ""
     @State private var showNewPlaylist = false
     @State private var addToPlaylistTrack: MusicTrack?
+    @State private var renamingTrack: MusicTrack?
+    @State private var renameText = ""
+    @State private var notice: String?
+    @State private var fixingSilence = false
+    @ObservedObject private var downloads = YouTubeImportQueue.shared
 
     var body: some View {
         Group {
@@ -27,12 +32,33 @@ struct MusicView: View {
             .tint(Color(red: 0.49, green: 0.33, blue: 0.67))
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button { showYouTubeImporter = true } label: { Image(systemName: "link") }
-                        .accessibilityLabel("Import YouTube audio")
+                    Button { showYouTubeImporter = true } label: {
+                        Image(systemName: "link")
+                            .overlay(alignment: .topTrailing) {
+                                if downloads.pendingCount > 0 {
+                                    Text("\(downloads.pendingCount)").font(.caption2.bold()).foregroundStyle(.white)
+                                        .padding(3).background(Color.accentColor, in: Circle()).offset(x: 9, y: -8)
+                                }
+                            }
+                    }
+                    .accessibilityLabel(downloads.pendingCount > 0 ? "YouTube imports, \(downloads.pendingCount) downloading" : "Import YouTube audio")
                     Button { showImporter = true } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Import audio files")
+                    Menu {
+                        Button { fixAllSilence() } label: { Label("Fix silent endings", systemImage: "waveform.badge.minus") }
+                            .disabled(fixingSilence || library.tracks.isEmpty)
+                    } label: { Image(systemName: "ellipsis.circle") }
+                    .accessibilityLabel("More music options")
                 }
             }
+            .alert("Rename Song", isPresented: Binding(get: { renamingTrack != nil }, set: { if !$0 { renamingTrack = nil } })) {
+                TextField("Song name", text: $renameText)
+                Button("Save") { if let t = renamingTrack { library.rename(t.id, to: renameText) } }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert("Music", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(notice ?? "") }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
                 Task { await library.importFiles(result) }
             }
@@ -76,24 +102,36 @@ struct MusicView: View {
 
     private var list: some View {
         List {
+            if downloads.pendingCount > 0 {
+                Button { showYouTubeImporter = true } label: {
+                    Label("Downloading \(downloads.pendingCount) from YouTube…", systemImage: "arrow.down.circle")
+                        .font(MusicTheme.font(14, .subheadline)).foregroundStyle(MusicTheme.ink.opacity(0.85))
+                }
+                .listRowBackground(MusicTheme.fill.opacity(0.88))
+            }
             ForEach(library.tracks) { t in
                 Button { library.play(t) } label: {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text(t.title).font(MusicTheme.font(16, .body))
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(t.title).font(MusicTheme.font(16, .body)).lineLimit(1)
                                 .foregroundStyle(t.id == library.currentTrackID ? Color.accentColor : MusicTheme.ink)
-                            if let a = t.artist { Text(a).font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75)) }
+                            if let a = t.artist {
+                                Text(a).font(MusicTheme.font(12, .caption)).lineLimit(1).foregroundStyle(MusicTheme.ink.opacity(0.75))
+                            }
                         }
-                        Spacer()
+                        Spacer(minLength: 4)
                         if t.id == library.currentTrackID {
                             Image(systemName: library.isPlaying ? "speaker.wave.2.fill" : "speaker.fill").foregroundStyle(Color.accentColor)
                         }
                         if t.duration > 0 { Text(fmt(t.duration)).font(.caption).monospacedDigit().foregroundStyle(MusicTheme.ink.opacity(0.75)) }
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .musicCard()
+                    .padding(.vertical, 2)
+                    .contentShape(Rectangle())
                 }
-                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                .buttonStyle(.plain)
+                .listRowBackground(MusicTheme.fill.opacity(0.88))
+                .listRowSeparatorTint(MusicTheme.ink.opacity(0.18))
+                .contextMenu { songMenu(t) }
                 .swipeActions(edge: .leading) {
                     Button { addToPlaylistTrack = t } label: { Label("Playlist", systemImage: "text.badge.plus") }
                 }
@@ -102,6 +140,31 @@ struct MusicView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 40)
+    }
+
+    @ViewBuilder private func songMenu(_ t: MusicTrack) -> some View {
+        Button { renameText = t.title; renamingTrack = t } label: { Label("Rename", systemImage: "pencil") }
+        Button { addToPlaylistTrack = t } label: { Label("Add to Playlist", systemImage: "text.badge.plus") }
+        Button {
+            Task {
+                do {
+                    let removed = try await library.removeSilentEnding(t.id)
+                    notice = removed > 0 ? "Removed \(fmt(removed)) of silence from “\(t.title)”." : "“\(t.title)” has no long silent ending."
+                } catch { notice = error.localizedDescription }
+            }
+        } label: { Label("Remove silent ending", systemImage: "waveform.badge.minus") }
+        Button(role: .destructive) { library.delete(t) } label: { Label("Delete", systemImage: "trash") }
+    }
+
+    private func fixAllSilence() {
+        fixingSilence = true
+        Task {
+            let result = await library.removeSilentEndingsFromAll()
+            fixingSilence = false
+            notice = result.fixed == 0 && result.failed == 0 ? "No songs had a long silent ending."
+                : "Shortened \(result.fixed) song\(result.fixed == 1 ? "" : "s")." + (result.failed > 0 ? " \(result.failed) couldn't be checked." : "")
+        }
     }
 
     private var playlistList: some View {
@@ -162,8 +225,12 @@ struct MusicView: View {
                 }
                 Button { library.next() } label: { Image(systemName: "forward.fill") }
                 Button { library.repeatMode = library.repeatMode.next } label: {
-                    Image(systemName: library.repeatMode.systemImage)
-                        .foregroundStyle(library.repeatMode == .off ? MusicTheme.ink.opacity(0.6) : Color.accentColor)
+                    VStack(spacing: 1) {
+                        Image(systemName: library.repeatMode.systemImage)
+                        Text(library.repeatMode == .off ? "Off" : library.repeatMode == .all ? "All" : "One")
+                            .font(.system(size: 9, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(library.repeatMode == .off ? MusicTheme.ink.opacity(0.45) : Color.accentColor)
                 }.accessibilityLabel("Repeat \(library.repeatMode.rawValue)")
             }.font(.title3)
             if !library.queue.isEmpty {
@@ -197,14 +264,16 @@ struct PlaylistDetailView: View {
                     ForEach(library.tracks(in: p)) { t in
                         Button { library.play(playlist: p.id, startingAt: t) } label: {
                             HStack {
-                                Text(t.title).font(MusicTheme.font(16, .body))
+                                Text(t.title).font(MusicTheme.font(16, .body)).lineLimit(1)
                                     .foregroundStyle(t.id == library.currentTrackID ? Color.accentColor : MusicTheme.ink)
                                 Spacer()
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .musicCard()
+                            .padding(.vertical, 2)
+                            .contentShape(Rectangle())
                         }
-                        .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        .buttonStyle(.plain)
+                        .listRowBackground(MusicTheme.fill.opacity(0.88))
+                        .listRowSeparatorTint(MusicTheme.ink.opacity(0.18))
                     }
                     .onDelete { library.removeTracks(at: $0, from: p.id) }   // removes from playlist only
                     .onMove { library.moveTracks(in: p.id, from: $0, to: $1) }

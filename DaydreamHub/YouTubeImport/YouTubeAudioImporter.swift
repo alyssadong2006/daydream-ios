@@ -2,12 +2,8 @@ import Foundation
 import YouTubeKit
 
 /// Uses only on-device stream extraction. No third-party extraction server is contacted.
-@MainActor
-final class YouTubeAudioImporter: ObservableObject {
-    @Published private(set) var isImporting = false
-    @Published private(set) var status = ""
-    @Published var errorMessage: String?
-
+/// `YouTubeImportQueue` runs these downloads one after another in the background.
+enum YouTubeAudioImporter {
     enum ImportError: LocalizedError {
         case invalidURL
         case noAudio
@@ -22,21 +18,7 @@ final class YouTubeAudioImporter: ObservableObject {
         }
     }
 
-    func importVideo(_ link: String, into library: MusicLibrary) async {
-        guard !isImporting else { return }
-        isImporting = true
-        errorMessage = nil
-        defer { isImporting = false }
-        do {
-            try await performImport(link, into: library)
-            status = "Imported to My Music"
-        } catch is CancellationError {
-            status = "Import cancelled"
-        } catch {
-            status = "Import failed"
-            errorMessage = error.localizedDescription
-        }
-    }
+    enum Phase { case found(String), progress(Double) }
 
     static func validatedVideoURL(_ link: String) throws -> URL {
         let trimmed = link.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -47,10 +29,11 @@ final class YouTubeAudioImporter: ObservableObject {
         return url
     }
 
-    private func performImport(_ link: String, into library: MusicLibrary) async throws {
-        let url = try Self.validatedVideoURL(link)
+    /// Downloads the best playable M4A audio and removes any long silent ending.
+    /// Returns a temporary file the caller must delete, plus the video title.
+    static func download(_ link: String, phase: @escaping @Sendable (Phase) -> Void) async throws -> (file: URL, title: String) {
+        let url = try validatedVideoURL(link)
         // Never enable the library's optional remote-server fallback.
-        status = "Finding audio on this phone…"
         let video = YouTube(url: url, methods: [.local])
         let streams = try await video.streams
         guard let stream = streams.filterAudioOnly()
@@ -58,12 +41,15 @@ final class YouTubeAudioImporter: ObservableObject {
             .highestAudioBitrateStream() else { throw ImportError.noAudio }
         try Task.checkCancellation()
         let metadata = try? await video.metadata
-        let suggestedTitle = metadata?.title ?? ""
-        let title = suggestedTitle.isEmpty ? "YouTube audio" : suggestedTitle
+        let suggested = metadata?.title.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let title = suggested.isEmpty ? "YouTube audio" : suggested
+        phase(.found(title))
         try await stream.waitUntilAvailable()
         try Task.checkCancellation()
-        status = "Downloading audio… Keep Daydream open until this finishes."
-        let (temporaryURL, response) = try await URLSession.shared.download(from: stream.url)
+
+        let reporter = ProgressReporter(phase)
+        let (temporaryURL, response) = try await URLSession.shared.download(from: stream.url, delegate: reporter)
+        reporter.stop()
         defer { try? FileManager.default.removeItem(at: temporaryURL) }
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let size = try? temporaryURL.resourceValues(forKeys: [.fileSizeKey]).fileSize,
@@ -74,8 +60,27 @@ final class YouTubeAudioImporter: ObservableObject {
         let audioURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("daydream-audio-\(UUID().uuidString).m4a")
         try FileManager.default.moveItem(at: temporaryURL, to: audioURL)
-        defer { try? FileManager.default.removeItem(at: audioURL) }
-        status = "Adding to My Music…"
-        try await library.importDownloadedAudio(from: audioURL, title: title)
+        // YouTube audio can report minutes more than its real sound; cut the silent tail.
+        if let trimmed = try? await AudioTrimmer.trimSilentEnding(audioURL) {
+            try? FileManager.default.removeItem(at: audioURL)
+            return (trimmed.url, title)
+        }
+        return (audioURL, title)
     }
+}
+
+/// Reports download progress from the URLSession task.
+private final class ProgressReporter: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    private let phase: @Sendable (YouTubeAudioImporter.Phase) -> Void
+    private var observation: NSKeyValueObservation?
+
+    init(_ phase: @escaping @Sendable (YouTubeAudioImporter.Phase) -> Void) { self.phase = phase }
+
+    func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+        observation = task.progress.observe(\.fractionCompleted, options: [.new]) { [phase] progress, _ in
+            phase(.progress(progress.fractionCompleted))
+        }
+    }
+
+    func stop() { observation?.invalidate(); observation = nil }
 }
