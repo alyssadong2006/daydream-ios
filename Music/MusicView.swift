@@ -17,73 +17,112 @@ struct MusicView: View {
     @State private var fixingSilence = false
     @ObservedObject private var downloads = YouTubeImportQueue.shared
 
+    // Split into small pieces: older Xcode versions (like the GitHub build machine's)
+    // time out type-checking one long modifier chain.
     var body: some View {
-        Group {
-            VStack(spacing: 0) {
-                Picker("", selection: $section) {
-                    Text("Songs").tag(0); Text("Playlists").tag(1)
-                }.pickerStyle(.segmented).padding(.horizontal).padding(.vertical, 6)
-                if section == 1 { playlistList }
-                else if library.tracks.isEmpty { empty } else { list }
-                if library.currentTrack != nil { player }
-            }
-            .navigationTitle("Music")
-            .background { PixelWallpaper().ignoresSafeArea() }
-            .tint(Color(red: 0.49, green: 0.33, blue: 0.67))
-            .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    Button { showYouTubeImporter = true } label: {
-                        Image(systemName: "link")
-                            .overlay(alignment: .topTrailing) {
-                                if downloads.pendingCount > 0 {
-                                    Text("\(downloads.pendingCount)").font(.caption2.bold()).foregroundStyle(.white)
-                                        .padding(3).background(Color.accentColor, in: Circle()).offset(x: 9, y: -8)
-                                }
-                            }
+        withDialogs(withToolbar(content))
+    }
+
+    private var content: some View {
+        VStack(spacing: 0) {
+            Picker("", selection: $section) {
+                Text("Songs").tag(0); Text("Playlists").tag(1)
+            }.pickerStyle(.segmented).padding(.horizontal).padding(.vertical, 6)
+            if section == 1 { playlistList }
+            else if library.tracks.isEmpty { empty } else { list }
+            if library.currentTrack != nil { player }
+        }
+        .navigationTitle("Music")
+        .background { PixelWallpaper().ignoresSafeArea() }
+        .tint(Color(red: 0.49, green: 0.33, blue: 0.67))
+    }
+
+    private var downloadsLabel: String {
+        downloads.pendingCount > 0 ? "YouTube imports, \(downloads.pendingCount) downloading" : "Import YouTube audio"
+    }
+
+    private var youTubeButton: some View {
+        Button { showYouTubeImporter = true } label: {
+            Image(systemName: "link")
+                .overlay(alignment: .topTrailing) {
+                    if downloads.pendingCount > 0 {
+                        Text(String(downloads.pendingCount)).font(.caption2.bold()).foregroundStyle(.white)
+                            .padding(3).background(Color.accentColor, in: Circle()).offset(x: 9, y: -8)
                     }
-                    .accessibilityLabel(downloads.pendingCount > 0 ? "YouTube imports, \(downloads.pendingCount) downloading" : "Import YouTube audio")
-                    Button { showImporter = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("Import audio files")
-                    Menu {
-                        Button { fixAllSilence() } label: { Label("Fix silent endings", systemImage: "waveform.badge.minus") }
-                            .disabled(fixingSilence || library.tracks.isEmpty)
-                    } label: { Image(systemName: "ellipsis.circle") }
-                    .accessibilityLabel("More music options")
                 }
+        }
+        .accessibilityLabel(downloadsLabel)
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button { fixAllSilence() } label: { Label("Fix silent endings", systemImage: "waveform.badge.minus") }
+                .disabled(fixingSilence || library.tracks.isEmpty)
+        } label: { Image(systemName: "ellipsis.circle") }
+        .accessibilityLabel("More music options")
+    }
+
+    private func withToolbar<V: View>(_ view: V) -> some View {
+        view.toolbar {
+            ToolbarItemGroup(placement: .primaryAction) {
+                youTubeButton
+                Button { showImporter = true } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("Import audio files")
+                moreMenu
             }
-            .alert("Rename Song", isPresented: Binding(get: { renamingTrack != nil }, set: { if !$0 { renamingTrack = nil } })) {
+        }
+    }
+
+    private var renameBinding: Binding<Bool> {
+        Binding(get: { renamingTrack != nil }, set: { if !$0 { renamingTrack = nil } })
+    }
+    private var noticeBinding: Binding<Bool> {
+        Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })
+    }
+    private var playlistPickerBinding: Binding<Bool> {
+        Binding(get: { addToPlaylistTrack != nil }, set: { if !$0 { addToPlaylistTrack = nil } })
+    }
+    private var errorBinding: Binding<Bool> {
+        Binding(get: { library.errorMessage != nil }, set: { if !$0 { library.errorMessage = nil } })
+    }
+
+    private func withDialogs<V: View>(_ view: V) -> some View {
+        withPlaylistDialogs(withSongDialogs(view))
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
+                Task { await library.importFiles(result) }
+            }
+            .sheet(isPresented: $showYouTubeImporter) { YouTubeImportView(library: library) }
+    }
+
+    private func withSongDialogs<V: View>(_ view: V) -> some View {
+        view
+            .alert("Rename Song", isPresented: renameBinding) {
                 TextField("Song name", text: $renameText)
                 Button("Save") { if let t = renamingTrack { library.rename(t.id, to: renameText) } }
                 Button("Cancel", role: .cancel) {}
             }
-            .alert("Music", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
+            .alert("Music", isPresented: noticeBinding) {
                 Button("OK", role: .cancel) {}
             } message: { Text(notice ?? "") }
-            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.audio], allowsMultipleSelection: true) { result in
-                Task { await library.importFiles(result) }
-            }
+            .alert("Music", isPresented: errorBinding) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(library.errorMessage ?? "") }
+    }
+
+    private func withPlaylistDialogs<V: View>(_ view: V) -> some View {
+        view
             .alert("New Playlist", isPresented: $showNewPlaylist) {
                 TextField("Name", text: $newPlaylistName)
                 Button("Create") { library.createPlaylist(name: newPlaylistName); newPlaylistName = "" }
                 Button("Cancel", role: .cancel) { newPlaylistName = "" }
             }
-            .confirmationDialog("Add to Playlist", isPresented: Binding(get: { addToPlaylistTrack != nil },
-                                                                       set: { if !$0 { addToPlaylistTrack = nil } }),
-                                titleVisibility: .visible) {
+            .confirmationDialog("Add to Playlist", isPresented: playlistPickerBinding, titleVisibility: .visible) {
                 ForEach(library.playlists) { p in
                     Button(p.name) { if let t = addToPlaylistTrack { library.addTracks([t.id], to: p.id) } }
                 }
                 Button("New Playlist…") { showNewPlaylist = true }
                 Button("Cancel", role: .cancel) {}
             }
-            .sheet(isPresented: $showYouTubeImporter) {
-                YouTubeImportView(library: library)
-            }
-            .alert("Music", isPresented: Binding(get: { library.errorMessage != nil },
-                                                  set: { if !$0 { library.errorMessage = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: { Text(library.errorMessage ?? "") }
-        }
     }
 
     private var empty: some View {
