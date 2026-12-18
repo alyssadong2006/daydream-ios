@@ -216,9 +216,41 @@ private enum Page { case letters, numbers, symbols, emoji }
 private final class KeyButton: UIButton {
     var action: KeyAction = .space
     var isSpecial = false
+
+    // Fill the small visual gaps between keys without changing their layout.
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        bounds.insetBy(dx: -2.5, dy: -3).contains(point)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: 8).cgPath
+    }
 }
 
-final class KeyboardViewController: UIInputViewController {
+private final class EmojiCell: UICollectionViewCell {
+    let symbol = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        symbol.translatesAutoresizingMaskIntoConstraints = false
+        symbol.textAlignment = .center
+        symbol.font = .systemFont(ofSize: 29)
+        symbol.adjustsFontSizeToFitWidth = true
+        symbol.minimumScaleFactor = 0.6
+        contentView.addSubview(symbol)
+        NSLayoutConstraint.activate([
+            symbol.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            symbol.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            symbol.topAnchor.constraint(equalTo: contentView.topAnchor),
+            symbol.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("Use programmatic emoji cells") }
+}
+
+final class KeyboardViewController: UIInputViewController, UICollectionViewDataSource, UICollectionViewDelegate {
     private enum ShiftState { case off, on, caps }
 
     private var config = KeyboardConfig.basic
@@ -229,18 +261,30 @@ final class KeyboardViewController: UIInputViewController {
     private let backdrop = BackdropView()
     private let content = UIStackView()
     private let statusLabel = UILabel()
+    private let suggestionBar = UIStackView()
+    private var suggestionButtons: [UIButton] = []
+    private var suggestionTimer: Timer?
+    private let suggestionQueue = DispatchQueue(label: "Daydream.keyboard.suggestions", qos: .userInitiated)
+    private var suggestionWork: DispatchWorkItem?
+    private var suggestionGeneration = 0
+    private var displayedSuggestionWord: String?
+    private var cachedCorrection: (word: String, replacement: String)?
+    private var suggestionTopConstraint: NSLayoutConstraint?
+    private var emojiGrid: UICollectionView?
+    private var emojiEntries: [EmojiCatalog.Entry] = []
+    private var selectedEmojiCategory: String?
+    private var categoryButtons: [UIButton] = []
     private var heightConstraint: NSLayoutConstraint?
     private var contentTopConstraint: NSLayoutConstraint?
     private var statusInset: CGFloat = 0
     private var letterKeys: [KeyButton] = []
+    private var activeKeys: [KeyButton] = []
     private var shiftKey: KeyButton?
     private var repeatTimer: Timer?
     private var repeatDelay: Timer?
-
-    private let emojis = ["😀","😂","🥹","😍","🥰","😘","😎","🤩",
-                          "🥳","😭","😴","🤔","🙌","👏","👍","🙏",
-                          "💖","✨","🔥","🌸","🍓","🍵","🌈","☁️",
-                          "🎀","🐱","🐶","🦋","🌙","⭐️","🎉","💌"]
+    private let keyPopup = UIView()
+    private let popupLabel = UILabel()
+    private weak var popupOwner: UIView?
 
     // MARK: lifecycle
 
@@ -260,9 +304,43 @@ final class KeyboardViewController: UIInputViewController {
         statusLabel.minimumScaleFactor = 0.8
         statusLabel.isHidden = true
         view.addSubview(statusLabel)
+        suggestionBar.axis = .horizontal
+        suggestionBar.distribution = .fillEqually
+        suggestionBar.spacing = 3
+        suggestionBar.translatesAutoresizingMaskIntoConstraints = false
+        for index in 0..<3 {
+            let button = UIButton(type: .custom)
+            button.tag = index
+            button.titleLabel?.font = .systemFont(ofSize: 14, weight: .medium)
+            button.titleLabel?.adjustsFontSizeToFitWidth = true
+            button.titleLabel?.minimumScaleFactor = 0.7
+            button.layer.cornerRadius = 7
+            button.addTarget(self, action: #selector(chooseSuggestion(_:)), for: .touchUpInside)
+            button.isHidden = true
+            suggestionButtons.append(button)
+            suggestionBar.addArrangedSubview(button)
+        }
+        view.addSubview(suggestionBar)
+        keyPopup.backgroundColor = config.key
+        keyPopup.layer.cornerRadius = 10
+        keyPopup.layer.borderWidth = 1.5
+        keyPopup.layer.shadowColor = UIColor.black.cgColor
+        keyPopup.layer.shadowOpacity = 0.2
+        keyPopup.layer.shadowRadius = 3
+        keyPopup.layer.shadowOffset = CGSize(width: 0, height: 2)
+        keyPopup.isUserInteractionEnabled = false
+        keyPopup.isAccessibilityElement = false
+        keyPopup.isHidden = true
+        popupLabel.textAlignment = .center
+        popupLabel.adjustsFontSizeToFitWidth = true
+        popupLabel.minimumScaleFactor = 0.65
+        keyPopup.addSubview(popupLabel)
+        view.addSubview(keyPopup)
         let guide = view.layoutMarginsGuide
         let topConstraint = content.topAnchor.constraint(equalTo: guide.topAnchor)
         contentTopConstraint = topConstraint
+        let suggestionTop = suggestionBar.topAnchor.constraint(equalTo: guide.topAnchor)
+        suggestionTopConstraint = suggestionTop
         view.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 4, bottom: 6, trailing: 4)
         let h = view.heightAnchor.constraint(equalToConstant: Self.height(for: 1))
         h.priority = UILayoutPriority(999)
@@ -278,12 +356,32 @@ final class KeyboardViewController: UIInputViewController {
             statusLabel.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 4),
             statusLabel.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -4),
             statusLabel.heightAnchor.constraint(equalToConstant: 19),
+            suggestionTop,
+            suggestionBar.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+            suggestionBar.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+            suggestionBar.heightAnchor.constraint(equalToConstant: 27),
             content.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
             content.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
             h
         ])
         applyConfig()
         rebuild()
+        DispatchQueue.global(qos: .utility).async {
+            _ = EmojiCatalog.categories // parse the bundled catalog before the emoji page opens
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        guard let grid = emojiGrid, grid.bounds.width > 0,
+              let flow = grid.collectionViewLayout as? UICollectionViewFlowLayout else { return }
+        let columns = max(6, min(8, Int(grid.bounds.width / 44)))
+        let width = floor((grid.bounds.width - CGFloat(columns - 1) * 2) / CGFloat(columns))
+        let size = CGSize(width: max(width, 32), height: max(38, width + 1))
+        if flow.itemSize != size {
+            flow.itemSize = size
+            flow.invalidateLayout()
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -307,6 +405,16 @@ final class KeyboardViewController: UIInputViewController {
         NotificationCenter.default.removeObserver(self, name: UserDefaults.didChangeNotification, object: nil)
         NSObject.cancelPreviousPerformRequests(withTarget: self)
         stopRepeat()
+        hideKeyPopup()
+        suggestionTimer?.invalidate(); suggestionTimer = nil
+        suggestionWork?.cancel(); suggestionWork = nil
+        suggestionGeneration += 1
+        cachedCorrection = nil
+    }
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        scheduleSuggestions()
     }
 
     private static func height(for size: CGFloat) -> CGFloat { 4 * 46 * size + 3 * 8 + 14 }
@@ -334,8 +442,9 @@ final class KeyboardViewController: UIInputViewController {
         statusLabel.textColor = new.ink
         statusLabel.isHidden = note == nil
         statusInset = note == nil ? 0 : 23
-        contentTopConstraint?.constant = statusInset
         applyConfig(new)
+        updateInsets()
+        scheduleSuggestions()
     }
 
     private func applyConfig(_ new: KeyboardConfig? = nil) {
@@ -345,9 +454,24 @@ final class KeyboardViewController: UIInputViewController {
         backdrop.accent = config.ink
         backdrop.photo = config.photo
         backdrop.pattern = config.backdrop
-        heightConstraint?.constant = Self.height(for: config.keySize) + statusInset
+        for button in suggestionButtons {
+            button.backgroundColor = config.special
+            button.setTitleColor(config.ink, for: .normal)
+        }
+        keyPopup.backgroundColor = config.key
+        keyPopup.layer.borderColor = config.ink.cgColor
+        popupLabel.textColor = config.ink
+        updateInsets()
         // Rebuild only when appearance actually changed.
         if new != nil, isViewLoaded, !Self.same(old, config) { rebuild() }
+    }
+
+    private func updateInsets() {
+        let suggestionInset: CGFloat = page == .letters ? 32 : 0
+        suggestionBar.isHidden = page != .letters
+        suggestionTopConstraint?.constant = statusInset
+        contentTopConstraint?.constant = statusInset + suggestionInset
+        heightConstraint?.constant = Self.height(for: config.keySize) + statusInset + suggestionInset
     }
 
     private static func same(_ a: KeyboardConfig, _ b: KeyboardConfig) -> Bool {
@@ -390,8 +514,13 @@ final class KeyboardViewController: UIInputViewController {
 
     private func rebuild() {
         stopRepeat()
+        hideKeyPopup()
+        emojiGrid = nil
+        content.distribution = page == .emoji ? .fill : .fillEqually
+        updateInsets()
         content.arrangedSubviews.forEach { content.removeArrangedSubview($0); $0.removeFromSuperview() }
         letterKeys = []
+        activeKeys = []
         shiftKey = nil
         switch page {
         case .letters:
@@ -414,19 +543,138 @@ final class KeyboardViewController: UIInputViewController {
             addRow(chars: ["_", "\\", "|", "~", "<", ">", "€", "£", "¥", "•"])
             addPunctRow(toggle: ("123", .numbers), chars: [".", ",", "?", "!", "'"])
         case .emoji:
-            for r in 0..<3 {
-                let row = makeRow()
-                let items = emojis[(r * 8)..<(r * 8 + 8)].map { (makeKey($0, .char($0), emoji: true) as UIView, CGFloat(1)) }
-                layout(row, items); content.addArrangedSubview(row)
+            emojiEntries = EmojiCatalog.entries(in: selectedEmojiCategory)
+            let categories = makeEmojiCategoryBar()
+            categories.heightAnchor.constraint(equalToConstant: 32).isActive = true
+            content.addArrangedSubview(categories)
+            let flow = UICollectionViewFlowLayout()
+            flow.minimumLineSpacing = 2
+            flow.minimumInteritemSpacing = 2
+            flow.itemSize = CGSize(width: 44, height: 44)
+            let grid = UICollectionView(frame: .zero, collectionViewLayout: flow)
+            grid.backgroundColor = .clear
+            grid.dataSource = self
+            grid.delegate = self
+            grid.register(EmojiCell.self, forCellWithReuseIdentifier: "Emoji")
+            grid.showsVerticalScrollIndicator = true
+            grid.keyboardDismissMode = .none
+            if emojiEntries.isEmpty {
+                let label = UILabel()
+                label.text = "Emoji catalog unavailable — reinstall Daydream"
+                label.textAlignment = .center
+                label.textColor = config.ink
+                label.font = .systemFont(ofSize: 13)
+                grid.backgroundView = label
             }
+            emojiGrid = grid
+            content.addArrangedSubview(grid)
             let row = makeRow()
-            layout(row, [(makeKey("Back ABC", .mode(.letters), special: true), 2),
-                         (makeKey("space", .space), 4),
-                         (makeKey("⌫", .delete, special: true), 1.4)])
+            var items: [(UIView, CGFloat)] = [(makeKey("ABC", .mode(.letters), special: true), 1.4)]
+            if needsInputModeSwitchKey { items.append((makeKey("🌐", .globe, special: true), 1)) }
+            items.append((makeKey("space", .space), 3.5))
+            items.append((makeKey("⌫", .delete, special: true), 1.4))
+            layout(row, items)
+            row.heightAnchor.constraint(equalToConstant: 44 * config.keySize).isActive = true
             content.addArrangedSubview(row)
             return
         }
         addBottomRow()
+    }
+
+    private func makeEmojiCategoryBar() -> UIScrollView {
+        let scroll = UIScrollView()
+        scroll.showsHorizontalScrollIndicator = false
+        let stack = UIStackView()
+        stack.axis = .horizontal
+        stack.spacing = 4
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor)
+        ])
+        categoryButtons = []
+        for (index, category) in (["All"] + EmojiCatalog.categories).enumerated() {
+            let button = UIButton(type: .custom)
+            button.tag = index
+            button.setTitle(Self.categorySymbol(category), for: .normal)
+            button.titleLabel?.font = .systemFont(ofSize: 21)
+            button.accessibilityLabel = category == "All" ? "All emojis" : category
+            button.layer.cornerRadius = 6
+            button.widthAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+            button.addTarget(self, action: #selector(selectEmojiCategory(_:)), for: .touchUpInside)
+            stack.addArrangedSubview(button)
+            categoryButtons.append(button)
+        }
+        updateCategorySelection()
+        return scroll
+    }
+
+    private static func categorySymbol(_ category: String) -> String {
+        switch category {
+        case "All": return "All"
+        case "Smileys & Emotion": return "😀"
+        case "People & Body": return "👋"
+        case "Animals & Nature": return "🐾"
+        case "Food & Drink": return "🍓"
+        case "Travel & Places": return "🚀"
+        case "Activities": return "⚽️"
+        case "Objects": return "💡"
+        case "Symbols": return "🔣"
+        case "Flags": return "🏳️"
+        default: return "•"
+        }
+    }
+
+    private func updateCategorySelection() {
+        for button in categoryButtons {
+            let category = button.tag == 0 ? nil : EmojiCatalog.categories[button.tag - 1]
+            let selected = category == selectedEmojiCategory
+            button.backgroundColor = selected ? config.key : config.special
+            button.setTitleColor(config.ink, for: .normal)
+            button.accessibilityTraits = selected ? [.button, .selected] : .button
+        }
+    }
+
+    @objc private func selectEmojiCategory(_ button: UIButton) {
+        selectedEmojiCategory = button.tag == 0 ? nil : EmojiCatalog.categories[button.tag - 1]
+        emojiEntries = EmojiCatalog.entries(in: selectedEmojiCategory)
+        updateCategorySelection()
+        emojiGrid?.reloadData()
+        emojiGrid?.setContentOffset(.zero, animated: false)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        emojiEntries.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Emoji", for: indexPath) as! EmojiCell
+        let entry = emojiEntries[indexPath.item]
+        cell.symbol.text = entry.emoji
+        cell.isAccessibilityElement = true
+        cell.accessibilityLabel = entry.name
+        cell.accessibilityTraits = .keyboardKey
+        return cell
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath) {
+        guard indexPath.item < emojiEntries.count, let cell = collectionView.cellForItem(at: indexPath) else { return }
+        showKeyPopup(emojiEntries[indexPath.item].emoji, above: cell)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath) {
+        if let cell = collectionView.cellForItem(at: indexPath), popupOwner === cell { hideKeyPopup() }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard indexPath.item < emojiEntries.count else { return }
+        hideKeyPopup()
+        textDocumentProxy.insertText(emojiEntries[indexPath.item].emoji)
+        collectionView.deselectItem(at: indexPath, animated: false)
     }
 
     private func makeRow() -> UIStackView {
@@ -477,7 +725,7 @@ final class KeyboardViewController: UIInputViewController {
         var items: [(UIView, CGFloat)] = []
         let modeTitle = page == .letters ? "123" : "ABC"
         items.append((makeKey(modeTitle, .mode(page == .letters ? .numbers : .letters), special: true), 1.3))
-        items.append((makeKey("☺︎", .mode(.emoji), special: true), 1))
+        items.append((makeKey("😀", .mode(.emoji), special: true), 1))
         if needsInputModeSwitchKey { items.append((makeKey("🌐", .globe, special: true), 1)) }
         items.append((makeKey("space", .space), 4))
         if page == .letters {
@@ -498,6 +746,7 @@ final class KeyboardViewController: UIInputViewController {
         let b = KeyButton(type: .custom)
         b.action = action
         b.isSpecial = special
+        activeKeys.append(b)
         b.setTitle(title, for: .normal)
         b.titleLabel?.font = emoji ? .systemFont(ofSize: 28) : font(size: title.count > 1 ? 15 : 22)
         b.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -520,6 +769,9 @@ final class KeyboardViewController: UIInputViewController {
             b.addTarget(self, action: #selector(stopRepeatAction), for: [.touchUpInside, .touchUpOutside, .touchCancel])
         } else if case .globe = action {
             b.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+        } else if case .char = action {
+            b.addTarget(self, action: #selector(characterReleased(_:for:)), for: [.touchUpInside, .touchUpOutside])
+            b.addTarget(self, action: #selector(trackCharacterDrag(_:for:)), for: [.touchDragInside, .touchDragOutside])
         } else {
             b.addTarget(self, action: #selector(tap(_:)), for: .touchUpInside)
         }
@@ -540,7 +792,7 @@ final class KeyboardViewController: UIInputViewController {
             case .letters: return "Letters"
             case .numbers: return "Numbers"
             case .symbols: return "Symbols"
-            case .emoji: return "Emoji favorites"
+            case .emoji: return "Unicode emoji picker"
             }
         case .char: return title
         }
@@ -550,11 +802,68 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func pressDown(_ s: KeyButton) {
         if s.backgroundColor == .clear { s.alpha = 0.5 } else if !s.isSpecial { s.backgroundColor = config.special }
+        if case .char(let text) = s.action { showKeyPopup(text, above: s) }
     }
 
     @objc private func pressUp(_ s: KeyButton) {
         s.alpha = 1
         if s.backgroundColor != .clear { s.backgroundColor = s.isSpecial ? config.special : config.key }
+        if popupOwner === s { hideKeyPopup() }
+    }
+
+    private func showKeyPopup(_ text: String, above key: UIView) {
+        hideKeyPopup()
+        let rect = key.convert(key.bounds, to: view)
+        let width = max(48, rect.width + 16)
+        let height: CGFloat = 48
+        let x = min(max(rect.midX - width / 2, 4), max(4, view.bounds.width - width - 4))
+        let y = max(0, rect.minY - height + 7)
+        keyPopup.frame = CGRect(x: x, y: y, width: width, height: height)
+        keyPopup.layer.shadowPath = UIBezierPath(roundedRect: keyPopup.bounds, cornerRadius: 10).cgPath
+        popupLabel.frame = keyPopup.bounds.insetBy(dx: 3, dy: 2)
+        popupLabel.text = text
+        popupLabel.font = page == .emoji ? .systemFont(ofSize: 29) : font(size: 31)
+        keyPopup.isHidden = false
+        view.bringSubviewToFront(keyPopup)
+        popupOwner = key
+    }
+
+    private func hideKeyPopup() {
+        keyPopup.isHidden = true
+        popupOwner = nil
+    }
+
+    private func characterKey(at point: CGPoint) -> KeyButton? {
+        guard view.bounds.contains(point) else { return nil }
+        let characters = activeKeys.filter { if case .char = $0.action { return true }; return false }
+        // Prefer the actual visible key under the finger before tolerating a small gap.
+        if let key = characters.first(where: { $0.convert($0.bounds, to: view).contains(point) }) { return key }
+        return characters.filter { $0.convert($0.bounds, to: view).insetBy(dx: -6, dy: -6).contains(point) }
+            .min { a, b in
+                let ar = a.convert(a.bounds, to: view), br = b.convert(b.bounds, to: view)
+                return hypot(ar.midX - point.x, ar.midY - point.y) < hypot(br.midX - point.x, br.midY - point.y)
+            }
+    }
+
+    private func releasedPoint(for sender: KeyButton, event: UIEvent?) -> CGPoint? {
+        event?.allTouches?.first(where: { $0.view === sender })?.location(in: view)
+    }
+
+    @objc private func trackCharacterDrag(_ sender: KeyButton, for event: UIEvent) {
+        guard let point = releasedPoint(for: sender, event: event), let key = characterKey(at: point),
+              popupOwner !== key, case .char(let text) = key.action else { return }
+        showKeyPopup(text, above: key)
+    }
+
+    @objc private func characterReleased(_ sender: KeyButton, for event: UIEvent?) {
+        defer { hideKeyPopup() }
+        guard let event else {
+            tap(sender) // accessibility activation may not include a touch event
+            return
+        }
+        guard let point = releasedPoint(for: sender, event: event) else { return }
+        guard let key = characterKey(at: point) else { return }
+        tap(key)
     }
 
     @objc private func tap(_ s: KeyButton) {
@@ -562,27 +871,33 @@ final class KeyboardViewController: UIInputViewController {
         case .char(let c):
             textDocumentProxy.insertText(c)
             if page == .letters, shiftState == .on { shiftState = .off; updateLetterTitles() }
+            scheduleSuggestions()
         case .shift:
             let now = Date()
             if now.timeIntervalSince(lastShiftTap) < 0.35 { shiftState = .caps }
             else { shiftState = (shiftState == .off) ? .on : .off }
             lastShiftTap = now
             updateLetterTitles()
-        case .space: textDocumentProxy.insertText(" ")
-        case .enter: textDocumentProxy.insertText("\n")
-        case .delete: textDocumentProxy.deleteBackward()
-        case .mode(let p): page = p; rebuild()
+        case .space:
+            applyAutocorrectionIfNeeded()
+            textDocumentProxy.insertText(" ")
+            scheduleSuggestions()
+        case .enter: textDocumentProxy.insertText("\n"); scheduleSuggestions()
+        case .delete: textDocumentProxy.deleteBackward(); scheduleSuggestions()
+        case .mode(let p): page = p; rebuild(); scheduleSuggestions()
         case .globe: break
         }
     }
 
     @objc private func deleteDown() {
         textDocumentProxy.deleteBackward()
+        scheduleSuggestions()
         stopRepeat()
         repeatDelay = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
             guard let self else { return }
             self.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { [weak self] _ in
                 self?.textDocumentProxy.deleteBackward()
+                self?.scheduleSuggestions()
             }
         }
     }
@@ -592,6 +907,104 @@ final class KeyboardViewController: UIInputViewController {
     private func stopRepeat() {
         repeatDelay?.invalidate(); repeatDelay = nil
         repeatTimer?.invalidate(); repeatTimer = nil
+    }
+
+    private func scheduleSuggestions() {
+        suggestionTimer?.invalidate()
+        suggestionWork?.cancel()
+        suggestionGeneration += 1
+        cachedCorrection = nil
+        displayedSuggestionWord = nil
+        guard page == .letters else { return }
+        let generation = suggestionGeneration
+        suggestionTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: false) { [weak self] _ in
+            self?.refreshSuggestions(generation: generation)
+        }
+    }
+
+    private func refreshSuggestions(generation: Int) {
+        guard page == .letters, generation == suggestionGeneration else { return }
+        let context = textDocumentProxy.documentContextBeforeInput ?? ""
+        guard let word = KeyboardSuggestions.currentWord(in: context),
+              KeyboardSuggestions.isEligible(word), canCorrectText else {
+            showSuggestionPlaceholder()
+            return
+        }
+        // UITextChecker can be expensive: work on a serial background queue, never in a key tap.
+        let work = DispatchWorkItem { [weak self] in
+            let candidates = KeyboardSuggestions.candidates(for: word, language: "en_US")
+            let correction = KeyboardSuggestions.correction(for: word, language: "en_US")
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.page == .letters, self.suggestionGeneration == generation,
+                      self.textDocumentProxy.documentContextBeforeInput == context else { return }
+                self.cachedCorrection = correction.map { (word: word, replacement: $0) }
+                self.displayedSuggestionWord = word
+                var choices = [word]
+                for candidate in candidates where !choices.contains(where: { $0.caseInsensitiveCompare(candidate) == .orderedSame }) {
+                    choices.append(candidate)
+                    if choices.count == self.suggestionButtons.count { break }
+                }
+                for (index, button) in self.suggestionButtons.enumerated() {
+                    let value = index < choices.count ? choices[index] : nil
+                    button.isHidden = value == nil
+                    button.isEnabled = value != nil
+                    button.setTitle(value, for: .normal)
+                    button.accessibilityLabel = value.map { "Use suggestion \($0)" }
+                }
+            }
+        }
+        suggestionWork = work
+        suggestionQueue.async(execute: work)
+    }
+
+    private func showSuggestionPlaceholder() {
+        displayedSuggestionWord = nil
+        cachedCorrection = nil
+        for (index, button) in suggestionButtons.enumerated() {
+            button.isHidden = index != 0
+            button.isEnabled = false
+            button.setTitle(index == 0 ? "Type for suggestions" : nil, for: .normal)
+        }
+    }
+
+    private var canCorrectText: Bool {
+        guard textDocumentProxy.autocorrectionType != .no else { return false }
+        switch textDocumentProxy.keyboardType {
+        case .URL, .emailAddress, .numberPad, .phonePad, .decimalPad, .asciiCapableNumberPad:
+            return false
+        default:
+            return true
+        }
+    }
+
+    private func replaceCurrentWord(_ original: String, with replacement: String) {
+        for _ in original { textDocumentProxy.deleteBackward() }
+        textDocumentProxy.insertText(replacement)
+    }
+
+    private func applyAutocorrectionIfNeeded() {
+        guard page == .letters, canCorrectText,
+              let context = textDocumentProxy.documentContextBeforeInput,
+              let word = KeyboardSuggestions.currentWord(in: context),
+              KeyboardSuggestions.isEligible(word) else { return }
+        let beforeWord = context.dropLast(word.count)
+        if let preceding = beforeWord.last,
+           !preceding.isWhitespace && !"([{'\"“‘".contains(preceding) { return }
+        // Never run a spelling check in a key handler. If a fast typist beats the
+        // background result, insert the space normally rather than delaying typing.
+        if let cachedCorrection, cachedCorrection.word == word {
+            replaceCurrentWord(word, with: cachedCorrection.replacement)
+        }
+    }
+
+    @objc private func chooseSuggestion(_ button: UIButton) {
+        guard let suggestion = button.title(for: .normal), button.isEnabled,
+              let context = textDocumentProxy.documentContextBeforeInput,
+              let word = KeyboardSuggestions.currentWord(in: context),
+              word == displayedSuggestionWord else { return }
+        replaceCurrentWord(word, with: suggestion)
+        textDocumentProxy.insertText(" ")
+        scheduleSuggestions()
     }
 
     private func updateLetterTitles() {

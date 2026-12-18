@@ -432,18 +432,18 @@ struct KeyboardGuideView: View {
                             .pixelBody()
                         Text("Why Full Access? iOS only lets a keyboard read settings shared with its app when Full Access is on. Daydream Keyboard stays offline and does not send what you type anywhere, but Full Access is a broad iOS permission, so turn it on only if you're comfortable with that. Without it the keyboard uses its default look. The keyboard contains no networking code.")
                             .pixelBody(size: 12).opacity(0.8)
-                        Text("For every emoji or Simplified Chinese Pinyin, add Apple's Emoji and Chinese, Simplified keyboards in iOS Settings. Hold the 🌐 key to choose one. Daydream's ☺︎ page has favorites only; Apple's keyboards do not use Daydream's colors or fonts.")
+                        Text("Tap 😀 on the live keyboard for the offline Unicode emoji picker (3,963 emoji and variants). Hold 🌐 for Apple's own Emoji keyboard, including Genmoji and stickers, or for Chinese, Simplified → Pinyin after adding those keyboards in iOS Settings. Apple's keyboards do not use Daydream's colors or fonts.")
                             .pixelBody(size: 12).opacity(0.8)
                         Text("After changing settings or the photo, switch to another keyboard and back (tap the globe) to reload. Even with Allow Full Access on, a simulator build made with CODE_SIGNING_ALLOWED=NO may not share App Group entitlements, so the keyboard may not see these settings or the photo there. Test on a signed build, ideally on a real device.")
                             .pixelBody(size: 12).opacity(0.8)
                     }
                     PixelCard(title: "Test it", fill: Color(red: 0.84, green: 0.97, blue: 0.90)) {
                         TextField("Tap here to try your keyboard", text: $exampleText)
-                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .textInputAutocapitalization(.sentences)
                             .font(.custom("PixelifySans-Regular", size: 16, relativeTo: .body))
                             .padding(10).background(Color.white)
                             .overlay(Rectangle().stroke(PixelStyle.ink, lineWidth: 3))
-                        Text("Try these:\n• 123 switches to numbers and symbols.\n• #+= (from the numbers page) shows more symbols.\n• Emoji keys should insert emoji.\n• Globe switches keyboards; hold it for the list.")
+                        Text("Try these:\n• Type English to see local word suggestions; tap a suggestion or use space for conservative autocorrect.\n• Hold a character key to see its key preview.\n• 😀 opens emoji categories; scroll for variants.\n• Hold 🌐 to switch to Apple's Emoji or Chinese keyboard.")
                             .pixelBody(size: 13)
                         Text("Passwords, some number fields, and apps that disallow third-party keyboards use the system keyboard instead.")
                             .pixelBody(size: 12).opacity(0.75)
@@ -522,7 +522,7 @@ private struct KeyboardStyleSample: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            ForEach(["A", "B", "C", "123", "☺︎"], id: \.self) { label in
+            ForEach(["A", "B", "C", "123", "😀"], id: \.self) { label in
                 Text(label)
                     .font(sampleFont(label.count > 1 ? 16 : 23))
                     .foregroundStyle(ink)
@@ -637,7 +637,7 @@ private struct KeyboardPreview: View {
             }
             row {
                 keyCap("123", 1.3, special: true)
-                keyCap("☺︎", 1, special: true)
+                keyCap("😀", 1, special: true)
                 keyCap("🌐", 1, special: true)
                 keyCap("space", 4)
                 keyCap(".", 1)
