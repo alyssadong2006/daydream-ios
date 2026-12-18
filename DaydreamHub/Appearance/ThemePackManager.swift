@@ -55,7 +55,10 @@ final class ThemePackManager: ObservableObject {
         UserDefaults.standard.set(pack.id, forKey: "saved.\(ThemePackStore.activeIDKey)")
         activeID = pack.id
         // Make sure the widget can still see the pack's photo after a container reset.
-        if pack.illustration == .photo { restorePhotoToGroup(id: pack.id) }
+        if pack.illustration == .photo {
+            restorePhotoToGroup(name: ThemePackStore.photoFileName(for: pack.id))
+            restorePhotoToGroup(name: ThemePackStore.pixelFileName(for: pack.id))
+        }
         WidgetCenter.shared.reloadAllTimelines()
     }
 
@@ -71,6 +74,7 @@ final class ThemePackManager: ObservableObject {
         if clean.illustration == .photo, ThemePackStore.photoURL(for: clean.id) == nil {
             throw ThemePackError.photoMissing
         }
+        if clean.illustration == .photo, clean.pixelate == true { try refreshPixel(for: clean) }
         var list = custom
         if let i = list.firstIndex(where: { $0.id == clean.id }) {
             list[i] = clean
@@ -145,8 +149,7 @@ final class ThemePackManager: ObservableObject {
         }
     }
 
-    private func restorePhotoToGroup(id: String) {
-        let name = ThemePackStore.photoFileName(for: id)
+    private func restorePhotoToGroup(name: String) {
         guard let group = ThemePackStore.groupDirectory?.appendingPathComponent(name),
               !FileManager.default.fileExists(atPath: group.path),
               let local = ThemePackStore.localDirectory?.appendingPathComponent(name),
@@ -155,9 +158,23 @@ final class ThemePackManager: ObservableObject {
     }
 
     private func removePhoto(id: String) {
-        let name = ThemePackStore.photoFileName(for: id)
-        for dir in [ThemePackStore.groupDirectory, ThemePackStore.localDirectory].compactMap({ $0 }) {
-            try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+        for name in [ThemePackStore.photoFileName(for: id), ThemePackStore.pixelFileName(for: id)] {
+            for dir in [ThemePackStore.groupDirectory, ThemePackStore.localDirectory].compactMap({ $0 }) {
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+            }
+        }
+    }
+
+    /// Rebuilds the pixel-art version of a pack's photo from the saved original.
+    func refreshPixel(for pack: ThemePack) throws {
+        guard let original = photoData(id: pack.id) else { throw ThemePackError.photoMissing }
+        let png = try ThemePixelizer.pixelate(original, pack: pack)
+        guard let local = ThemePackStore.localDirectory else { throw ThemePackError.noStorage }
+        try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)
+        let name = ThemePackStore.pixelFileName(for: pack.id)
+        try png.write(to: local.appendingPathComponent(name), options: .atomic)
+        if let group = ThemePackStore.groupDirectory {
+            try? png.write(to: group.appendingPathComponent(name), options: .atomic)
         }
     }
 

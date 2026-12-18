@@ -13,99 +13,66 @@ enum ThemeArt {
 
     static func sprite(_ illustration: ThemeIllustration) -> PixelSprite? {
         switch illustration {
-        case .jadeGuardian: return jadeGuardian()
+        case .jadeCloud: return jadeCloudEmblem()
         case .starrySky: return sleepyMoon()
         case .flowerGarden: return flowerBasket()
         case .photo, .none: return nil
         }
     }
 
-    // MARK: Jade Cloud Guardian (chibi, fan-made)
+    // MARK: Jade cloud emblem (original)
 
-    static func jadeGuardian() -> PixelSprite {
-        var g = PixelArt.Grid(44, 46)
-        // Spear behind the figure: shaft, jade tassel and silver tip.
-        for y in 7..<45 { g.set(37, y, "o"); g.set(38, y, "K"); g.set(39, y, "o") }
-        for y in 0..<7 {
-            let half = y / 2
-            g.rect(38 - half - 1, y, half * 2 + 3, 1, "o")
-            if half > 0 { g.rect(38 - half, y, half * 2 + 1, 1, "T") }
+    /// A round jade medallion with curling clouds, a gold moon disc and drifting sparkles.
+    static func jadeCloudEmblem() -> PixelSprite {
+        var g = PixelArt.Grid(48, 46)
+        // Gold rim and jade face of the medallion.
+        g.ellipse(24, 22, 20, 20, "o")
+        g.ellipse(24, 22, 19, 19, "G")
+        g.ellipse(24, 22, 17.5, 17.5, "g")
+        g.ellipse(24, 22, 16.5, 16.5, "J")
+        g.ellipse(21, 18, 12, 12, "L")
+        g.ellipse(27, 27, 12, 11, "j")
+        // Soft radial shading: lighter toward the top-left.
+        for y in 0..<g.h { for x in 0..<g.w where g.c[y][x] == "J" {
+            let dx = Double(x) - 18, dy = Double(y) - 14
+            let d = (dx * dx + dy * dy).squareRoot()
+            if d < 9 { g.set(x, y, "L") } else if d > 21 { g.set(x, y, "j") }
+        } }
+        // Gold moon disc with a crescent shadow.
+        g.ellipse(31, 14, 5.5, 5.5, "o"); g.ellipse(31, 14, 4.6, 4.6, "Y"); g.ellipse(33, 12.5, 3.6, 3.6, "y")
+        for (x, y) in [(29, 12), (30, 11)] { g.set(x, y, "W") }
+        // Curling clouds: stacked arcs ending in spirals, white with mist shading.
+        func cloud(_ cx: Int, _ cy: Int, _ r: Double) {
+            g.ellipse(Double(cx), Double(cy), r + 1, r * 0.75 + 1, "o")
+            g.ellipse(Double(cx), Double(cy), r, r * 0.75, "C")
+            g.ellipse(Double(cx) + r * 0.25, Double(cy) + r * 0.3, r * 0.8, r * 0.4, "c")
+            // Spiral curl.
+            let curl = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 0)]
+            for (dx, dy) in curl { g.set(cx + dx - Int(r * 0.4), cy + dy, "m") }
         }
-        g.set(38, 1, "t"); g.set(38, 2, "t")
-        g.rect(35, 7, 7, 2, "G")
-        g.rect(36, 9, 2, 6, "J"); g.rect(39, 9, 2, 5, "j"); g.rect(36, 14, 2, 1, "j")
-
-        // Long dark hair behind the head and a low tail.
-        g.ellipse(21, 14, 13.5, 12, "o")
-        g.ellipse(21, 14, 12.5, 11, "H")
-        g.rect(8, 14, 4, 14, "o"); g.rect(9, 14, 3, 13, "H")
-        g.rect(31, 14, 4, 16, "o"); g.rect(31, 14, 3, 15, "H")
-        g.rect(32, 24, 3, 10, "o"); g.rect(32, 24, 2, 9, "H")
-        // Face.
-        g.ellipse(21, 18, 10, 8.4, "o")
-        g.ellipse(21, 18, 9, 7.5, "S")
-        for x in 14...28 { g.set(x, 25, "s") }
-        // Fringe: uneven pointed bangs over the forehead.
-        let fringe = [4, 6, 5, 7, 4, 6, 8, 5, 6, 4, 7, 5, 6, 4, 5, 3, 4]
-        for (i, len) in fringe.enumerated() {
-            let x = 12 + i
-            g.rect(x, 8, 1, len + 2, "H")
-        }
-        for x in [15, 19, 23, 27] { g.set(x, 9, "h"); g.set(x, 10, "h") }
-        // Soft shine across the crown.
-        for (x, y) in [(15, 5), (16, 4), (17, 4), (18, 4), (24, 4), (25, 5)] { g.set(x, y, "h") }
-        // Eyes: teal with dark lid and a sparkle.
-        for ex in [15, 25] {
-            g.rect(ex, 17, 3, 1, "o")
-            g.rect(ex, 18, 3, 3, "E")
-            g.rect(ex, 18, 3, 1, "e")
-            g.set(ex, 19, "W")
-            g.set(ex + 2, 20, "e")
-        }
-        // Red eyeliner flick, blush and a calm mouth.
-        g.set(18, 18, "R"); g.set(24, 18, "R")
-        g.rect(13, 22, 2, 1, "B"); g.rect(28, 22, 2, 1, "B")
-        g.rect(20, 23, 3, 1, "m")
-
-        // Coat body widening downward.
-        for y in 27..<44 {
-            let half = 6 + (y - 27) / 2
-            g.rect(21 - half - 1, y, half * 2 + 3, 1, "o")
-            g.rect(21 - half, y, half * 2 + 1, 1, "W")
-            g.set(21 + half, y, "w")
-        }
-        g.rect(19, 26, 5, 2, "s")
-        // Dark inner layer and jade collar.
-        for y in 27..<33 {
-            let spread = (y - 27) / 2
-            g.rect(20 - spread, y, spread * 2 + 3, 1, "D")
-            g.set(19 - spread, y, "J"); g.set(23 + spread, y, "J")
-        }
-        // Sash, buckle and coat trim.
-        g.rect(11, 35, 21, 2, "j"); g.rect(11, 35, 21, 1, "J")
-        g.rect(20, 34, 3, 4, "G")
-        for y in 37..<44 { g.set(21, y, "w") }
-        g.rect(8, 43, 27, 1, "J")
-        // Sleeves with hands reaching to the spear.
-        g.ellipse(11, 33, 3.5, 4, "o"); g.ellipse(11, 33, 2.5, 3, "W")
-        g.ellipse(33, 31, 3.5, 3.5, "o"); g.ellipse(33, 31, 2.5, 2.5, "W")
-        g.rect(35, 30, 3, 3, "S"); g.set(36, 30, "o")
-
-        // Jade clouds at the feet and gold sparkles.
-        for (cx, cy) in [(5.0, 40.0), (40.0, 41.0)] {
-            g.ellipse(cx, cy, 5, 2.6, "c"); g.ellipse(cx - 1.5, cy - 1.5, 3, 2, "C")
-        }
-        for (x, y) in [(3, 6), (5, 3), (30, 2)] {
-            g.set(x, y, "G"); g.set(x - 1, y, "g"); g.set(x + 1, y, "g"); g.set(x, y - 1, "g"); g.set(x, y + 1, "g")
+        cloud(15, 28, 6); cloud(26, 31, 7); cloud(36, 27, 5)
+        g.rect(9, 33, 30, 2, "o"); g.rect(10, 33, 28, 1, "C"); g.rect(10, 34, 28, 1, "c")
+        // Thin gold ring inside the rim.
+        for y in 0..<g.h { for x in 0..<g.w {
+            let dx = Double(x) + 0.5 - 24, dy = Double(y) + 0.5 - 22
+            let d = (dx * dx + dy * dy).squareRoot()
+            if d > 15.6 && d < 16.4 && g.c[y][x] != "o" && (x + y) % 2 == 0 { g.set(x, y, "g") }
+        } }
+        // Tassel hanging below.
+        g.rect(23, 42, 3, 1, "o"); g.rect(24, 41, 1, 3, "G")
+        for x in 22...26 { for y in 44..<46 { g.set(x, y, x == 24 ? "R" : "r") } }
+        // Sparkles.
+        for (x, y, big) in [(4, 6, true), (44, 5, true), (3, 34, false), (45, 36, false)] {
+            g.set(x, y, "W")
+            for d in 1...(big ? 2 : 1) {
+                let c: Character = d == 2 ? "y" : "Y"
+                g.set(x - d, y, c); g.set(x + d, y, c); g.set(x, y - d, c); g.set(x, y + d, c)
+            }
         }
         return PixelSprite(rows: g.rows, palette: [
-            "o": col("16262D"), "H": col("20242E"), "h": col("3C4757"),
-            "S": col("FDE6D8"), "s": col("F0C3B2"), "E": col("3DB8A8"), "e": col("1B5F5E"),
-            "W": col("F7FAF8"), "w": col("C7D9D5"), "D": col("26313A"),
-            "J": col("5CC2AC"), "j": col("2E7D70"), "G": col("E7BE5E"), "g": col("F6E2A1"),
-            "B": col("F6A8B5"), "R": col("D6506A"), "m": col("B3685E"),
-            "K": col("6B4A38"), "T": col("D3DEE5"), "t": col("FFFFFF"),
-            "C": col("FFFFFF"), "c": col("BFE7DD")])
+            "o": col("173F45"), "G": col("E7BE5E"), "g": col("B98A2F"), "Y": col("FFE08A"), "y": col("F2C060"),
+            "J": col("5CC2AC"), "L": col("8FE0CB"), "j": col("2E7D70"), "W": col("FFFFFF"),
+            "C": col("FFFFFF"), "c": col("D3EFE8"), "m": col("7FBFB2"), "R": col("D6506A"), "r": col("A83A55")])
     }
 
     // MARK: Sleepy moon
@@ -304,8 +271,8 @@ enum ThemeMotifPainter {
 
 /// Loads a theme pack's own photo, downsampled for widget memory limits.
 enum ThemePhotoLoader {
-    static func load(id: String, maxPixels: CGFloat = 700) -> UIImage? {
-        guard let url = ThemePackStore.photoURL(for: id),
+    static func load(id: String, pixel: Bool = false, maxPixels: CGFloat = 700) -> UIImage? {
+        guard let url = ThemePackStore.photoURL(for: id, pixel: pixel),
               let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
               let size = attrs[.size] as? NSNumber, size.intValue > 0, size.intValue <= 6_000_000,
               let src = CGImageSourceCreateWithURL(url as CFURL, nil),
@@ -324,8 +291,10 @@ struct ThemeIllustrationView: View {
     var photo: UIImage? = nil
 
     var body: some View {
-        if pack.illustration == .photo, let image = photo ?? ThemePhotoLoader.load(id: pack.id) {
-            Image(uiImage: image).resizable().scaledToFill()
+        let pixel = pack.pixelate == true
+        if pack.illustration == .photo, let image = photo ?? ThemePhotoLoader.load(id: pack.id, pixel: pixel) {
+            // Pixel versions are tiny on purpose; nearest-neighbor keeps the pixels crisp.
+            Image(uiImage: image).interpolation(pixel ? .none : .high).resizable().scaledToFill()
         } else if let sprite = ThemeArt.sprite(pack.illustration) {
             sprite
         }

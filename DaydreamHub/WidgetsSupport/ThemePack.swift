@@ -2,11 +2,13 @@ import Foundation
 
 /// Illustrations drawn in code (see ThemeArt.swift), or the pack's own photo.
 enum ThemeIllustration: String, Codable, CaseIterable, Identifiable {
-    case jadeGuardian, starrySky, flowerGarden, photo, none
+    // Raw value kept so packs saved by earlier builds still decode.
+    case jadeCloud = "jadeGuardian"
+    case starrySky, flowerGarden, photo, none
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .jadeGuardian: return "Jade Cloud Guardian"
+        case .jadeCloud: return "Jade Cloud Emblem"
         case .starrySky: return "Sleepy Moon"
         case .flowerGarden: return "Flower Basket"
         case .photo: return "My own photo"
@@ -45,6 +47,8 @@ struct ThemePack: Codable, Identifiable, Equatable {
     var widgetBorder: String
     var widgetMotif: ThemeMotif
     var illustration: ThemeIllustration
+    /// When the illustration is the user's photo, show it converted to pixel art.
+    var pixelate: Bool? = nil
 
     var keyboardBackground: String
     var keyboardKey: String
@@ -84,13 +88,13 @@ struct ThemePack: Codable, Identifiable, Equatable {
 
     // MARK: Built-in packs
 
-    /// Fan-made, unofficial tribute look; the illustration is original pixel art, not game artwork.
+    /// Unofficial fan color theme. It ships with an original emblem; users can add their own picture.
     static let danHeng = ThemePack(
         id: "dan-heng", name: "Dan Heng · Jade Cloud",
-        tagline: "Fan-made tribute: jade clouds, a quiet guardian and his spear",
+        tagline: "Fan theme in jade and teal. Add your own picture to make it his.",
         builtIn: true,
         widgetBackground: "DCEFEA", widgetTile: "A9D8CC", widgetInk: "173F45", widgetBorder: "2F6F6A",
-        widgetMotif: .jadeClouds, illustration: .jadeGuardian,
+        widgetMotif: .jadeClouds, illustration: .jadeCloud,
         keyboardBackground: "1E3F44", keyboardKey: "2E5C5E", keyboardInk: "E9FBF5",
         keyboardBackdrop: "clouds", keyboardFont: "serif")
 
@@ -126,6 +130,7 @@ enum ThemePackStore {
     static var defaults: UserDefaults { UserDefaults(suiteName: DaydreamAppGroup.identifier) ?? .standard }
 
     static func photoFileName(for id: String) -> String { "theme-pack-\(id).jpg" }
+    static func pixelFileName(for id: String) -> String { "theme-pack-\(id)-pixel.png" }
 
     static var groupDirectory: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: DaydreamAppGroup.identifier)
@@ -137,8 +142,8 @@ enum ThemePackStore {
             .appendingPathComponent("ThemePacks", isDirectory: true)
     }
 
-    static func photoURL(for id: String) -> URL? {
-        let name = photoFileName(for: id)
+    static func photoURL(for id: String, pixel: Bool = false) -> URL? {
+        let name = pixel ? pixelFileName(for: id) : photoFileName(for: id)
         if let group = groupDirectory?.appendingPathComponent(name),
            FileManager.default.fileExists(atPath: group.path) { return group }
         if let local = localDirectory?.appendingPathComponent(name),

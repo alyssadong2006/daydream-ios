@@ -315,6 +315,9 @@ enum DaydreamBackup {
                 else if list.count < ThemePackStore.maxCustomPacks { list.append(pack); restored += 1 }
             }
             themes.persist(list)
+            for pack in themes.custom where pack.illustration == .photo && pack.pixelate == true {
+                try? themes.refreshPixel(for: pack)
+            }
             report.lines.append("Theme packs: restored \(restored).")
         }
 

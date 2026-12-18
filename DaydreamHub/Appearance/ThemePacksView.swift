@@ -164,7 +164,7 @@ struct ThemePacksView: View {
                         .themeFont(14)
                     Text("Keyboard: the pack sets colors, backdrop and font. Allow Full Access for Daydream Keyboard, then switch to another keyboard and back to reload it.")
                         .themeFont(13).opacity(0.85)
-                    Text("The Dan Heng pack is an unofficial, fan-made tribute with original pixel art. Honkai: Star Rail and its characters belong to HoYoverse. To use a picture you like, duplicate the pack and choose your own photo.")
+                    Text("The Dan Heng pack is an unofficial fan color theme; Honkai: Star Rail and its characters belong to HoYoverse. Tap Add your picture to use an image you have of him. Pixel style turns it into pixel art on this iPhone.")
                         .themeFont(12).opacity(0.75)
                 }
                 .themePanel(Color(red: 0.86, green: 0.96, blue: 0.91))
@@ -217,8 +217,17 @@ struct ThemePacksView: View {
                 if !pack.builtIn {
                     Button { confirmDelete = pack } label: { pill("Delete", "trash") }
                 }
+                if pack.id == ThemePack.danHeng.id {
+                    Button {
+                        var copy = pack
+                        copy.id = ThemePackManager.newID(); copy.name = "Dan Heng · Jade Cloud (mine)"; copy.builtIn = false
+                        copy.illustration = .photo; copy.pixelate = true; copy.tagline = ""
+                        isNew = true; editing = copy
+                    } label: { pill("Add your picture", "photo") }
+                }
             }
             .buttonStyle(.plain)
+            .lineLimit(1).minimumScaleFactor(0.8)
         }
         .themePanel(active ? Color(red: 1, green: 0.97, blue: 0.86) : .white.opacity(0.88))
     }
@@ -244,7 +253,20 @@ struct ThemePackEditor: View {
     @State private var photoFiles = false
     @State private var photoData: Data?
     @State private var photoPreview: UIImage?
+    @State private var pixelPreview: UIImage?
     @State private var error: String?
+
+    private var pixelOn: Binding<Bool> {
+        Binding(get: { pack.pixelate == true }, set: { pack.pixelate = $0; refreshPixelPreview() })
+    }
+
+    /// Preview of the pixel conversion using the current colors (the saved file is rebuilt on Save).
+    private func refreshPixelPreview() {
+        guard pack.pixelate == true,
+              let source = photoData ?? manager.photoData(id: pack.id),
+              let png = try? ThemePixelizer.pixelate(source, pack: pack) else { pixelPreview = nil; return }
+        pixelPreview = UIImage(data: png)
+    }
 
     init(pack: ThemePack, isNew: Bool, done: @escaping (ThemePack, Bool) -> Void) {
         _pack = State(initialValue: pack)
@@ -272,13 +294,14 @@ struct ThemePackEditor: View {
             photoPreview = UIImage(data: prepared)
             pack.illustration = .photo
             error = nil
+            refreshPixelPreview()
         } catch { self.error = error.localizedDescription }
     }
 
     var body: some View {
         Form {
             Section {
-                ThemePackPreview(pack: pack, photo: photoPreview)
+                ThemePackPreview(pack: pack, photo: pack.pixelate == true ? pixelPreview : photoPreview)
                     .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
             }
             Section("Name") {
@@ -293,11 +316,14 @@ struct ThemePackEditor: View {
                     Label("Choose photo from Photos", systemImage: "photo.on.rectangle")
                 }
                 Button { photoFiles = true } label: { Label("Choose image from Files", systemImage: "folder") }
+                if pack.illustration == .photo {
+                    Toggle("Pixel style", isOn: pixelOn)
+                }
                 Picker("Widget motif", selection: $pack.widgetMotif) {
                     ForEach(ThemeMotif.allCases) { Text($0.label).tag($0) }
                 }
             } header: { Text("Artwork") } footer: {
-                Text("Photos are resized to 900 px on this iPhone and saved for the widget. Nothing is uploaded. Use pictures you have the right to use.")
+                Text("Photos are resized to 900 px on this iPhone and saved for the widget. Pixel style converts the picture into 64×64 pixel art in this pack's colors; faces near the top are kept in frame. Nothing is uploaded.")
             }
             Section("Widget colors") {
                 ColorPicker("Background", selection: color(\.widgetBackground), supportsOpacity: false)
@@ -330,7 +356,10 @@ struct ThemePackEditor: View {
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
         .onAppear {
             if pack.illustration == .photo { photoPreview = ThemePhotoLoader.load(id: pack.id) }
+            refreshPixelPreview()
         }
+        .onChange(of: pack.widgetInk) { _, _ in refreshPixelPreview() }
+        .onChange(of: pack.widgetTile) { _, _ in refreshPixelPreview() }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {

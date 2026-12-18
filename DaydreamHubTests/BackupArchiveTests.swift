@@ -147,4 +147,32 @@ final class BackupArchiveTests: XCTestCase {
         XCTAssertEqual(staged.keyboard?.strings["keyboardFont"], "serif")
         XCTAssertEqual(staged.widgets?.strings["widgetInkHex"], "112233")
     }
+
+    /// Personal helper: packs a user-supplied picture into a restore file with one custom theme pack.
+    /// Opt in with TEST_RUNNER_DAYDREAM_PACK_PHOTO=/path/to/image (and optional TEST_RUNNER_DAYDREAM_PACK_OUT).
+    @MainActor
+    func testMakePersonalThemeBackup() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let photoPath = env["DAYDREAM_PACK_PHOTO"] else { throw XCTSkip("set DAYDREAM_PACK_PHOTO") }
+        let out = URL(fileURLWithPath: env["DAYDREAM_PACK_OUT"] ?? "/tmp/Daydream-MyTheme.daydream")
+        let original = try Data(contentsOf: URL(fileURLWithPath: photoPath))
+        var pack = ThemePack.danHeng
+        pack.id = "custom-dan-heng-mine"; pack.builtIn = false
+        pack.name = "Dan Heng · Jade Cloud (mine)"; pack.tagline = "With my picture"
+        pack.illustration = .photo; pack.pixelate = false
+        let input = DaydreamBackup.ExportInput(
+            birthdaysJSON: try BirthdayBackup(birthdays: []).encoded(), birthdayCount: 0,
+            tracks: [], includeAudio: false, playlists: [],
+            musicSettings: BackupMusicSettings(shuffle: false, repeatMode: .off),
+            keyboard: BackupSettings(strings: ["keyboardTheme": "pack-\(pack.id)"]), widgets: BackupSettings(),
+            themes: BackupThemes(custom: [pack], activeID: pack.id),
+            themePhotos: [(pack.id, try ThemePackManager.preparePhoto(original))],
+            photos: BackupSettings(), keyboardPhoto: nil, keyboardFont: nil)
+        try? FileManager.default.removeItem(at: out)
+        try DaydreamBackup.write(input, to: out)
+        let staged = try DaydreamBackup.stage(out)
+        defer { staged.discard() }
+        XCTAssertEqual(staged.themes?.custom.first?.id, pack.id)
+        XCTAssertNotNil(staged.themePhoto(for: pack.id))
+    }
 }

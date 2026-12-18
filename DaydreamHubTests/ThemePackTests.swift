@@ -44,7 +44,7 @@ final class ThemePackTests: XCTestCase {
     }
 
     func testIllustrationsHaveRectangularRowsAndOnlyKnownColors() {
-        for illustration in [ThemeIllustration.jadeGuardian, .starrySky, .flowerGarden] {
+        for illustration in [ThemeIllustration.jadeCloud, .starrySky, .flowerGarden] {
             let sprite = ThemeArt.sprite(illustration)!
             let width = sprite.rows.first!.count
             XCTAssertTrue(sprite.rows.allSatisfy { $0.count == width }, "\(illustration)")
@@ -73,6 +73,26 @@ final class ThemePackTests: XCTestCase {
         XCTAssertEqual(store.playlists.count, 2)
     }
 
+    func testOldSavedIllustrationNameStillDecodes() throws {
+        let data = Data(#""jadeGuardian""#.utf8)
+        XCTAssertEqual(try JSONDecoder().decode(ThemeIllustration.self, from: data), .jadeCloud)
+    }
+
+    func testPixelizerMakesSmallLimitedPaletteImage() throws {
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400))
+        let photo = renderer.image { ctx in
+            for i in 0..<40 {
+                UIColor(hue: CGFloat(i) / 40, saturation: 0.7, brightness: 0.9, alpha: 1).setFill()
+                ctx.fill(CGRect(x: 0, y: i * 10, width: 300, height: 10))
+            }
+        }.jpegData(compressionQuality: 0.9)!
+        let png = try ThemePixelizer.pixelate(photo, pack: .danHeng)
+        let image = try XCTUnwrap(UIImage(data: png)?.cgImage)
+        XCTAssertEqual(image.width, ThemePixelizer.gridSize)
+        XCTAssertEqual(image.height, ThemePixelizer.gridSize)
+        XCTAssertThrowsError(try ThemePixelizer.pixelate(Data("not an image".utf8), pack: .danHeng))
+    }
+
     /// Writes the illustrations to PNGs for visual review. Opt in with
     /// TEST_RUNNER_DAYDREAM_RENDER_ART=1 (xcodebuild passes it to the test process).
     @MainActor
@@ -87,6 +107,24 @@ final class ThemePackTests: XCTestCase {
             let preview = ImageRenderer(content: ThemePackPreview(pack: pack).frame(width: 360).padding(10).background(.white))
             preview.scale = 2
             try XCTUnwrap(preview.uiImage?.pngData()).write(to: out.appendingPathComponent("\(pack.id)-preview.png"))
+        }
+        // Sample pixel conversion from a local test image, if provided.
+        if let sample = try? Data(contentsOf: URL(fileURLWithPath: "/tmp/daydream-art/sample.jpg")) {
+            for pack in ThemePack.builtIns {
+                let png = try ThemePixelizer.pixelate(sample, pack: pack)
+                let img = try XCTUnwrap(UIImage(data: png))
+                let big = ImageRenderer(content: Image(uiImage: img).interpolation(.none).resizable().frame(width: 384, height: 384))
+                big.scale = 1
+                try XCTUnwrap(big.uiImage?.pngData()).write(to: out.appendingPathComponent("pixel-\(pack.id).png"))
+            }
+        }
+        if let sample = try? Data(contentsOf: URL(fileURLWithPath: "/tmp/daydream-art/sample.jpg")),
+           let photo = UIImage(data: sample) {
+            var pack = ThemePack.danHeng
+            pack.illustration = .photo; pack.pixelate = false
+            let r = ImageRenderer(content: ThemePackPreview(pack: pack, photo: photo).frame(width: 360).padding(10).background(.white))
+            r.scale = 2
+            try XCTUnwrap(r.uiImage?.pngData()).write(to: out.appendingPathComponent("preview-with-photo.png"))
         }
         for (name, view) in [("screen-themes", AnyView(ThemePacksView())),
                              ("screen-backup", AnyView(BackupView(birthdays: BirthdayStore(fileURL: out.appendingPathComponent("b.json")), music: MusicLibrary.shared)))] {
