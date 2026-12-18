@@ -2,12 +2,14 @@ import AppIntents
 import WidgetKit
 
 enum LauncherDestination: String, AppEnum {
-    case birthdays, music, photos, appearance, keyboard
+    case birthdays, music, photos, keyboard, themes
+    // Preserve the raw value of older widgets configured for the removed Icons screen.
+    case widgetStudio = "appearance"
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Shortcut")
     static var caseDisplayRepresentations: [LauncherDestination: DisplayRepresentation] = [
         .birthdays: "Birthdays", .music: "Music", .photos: "Photos",
-        .appearance: "Appearance", .keyboard: "Keyboard"
+        .widgetStudio: "Widget Studio", .keyboard: "Keyboard", .themes: "Theme Packs"
     ]
 
     var title: String {
@@ -15,8 +17,9 @@ enum LauncherDestination: String, AppEnum {
         case .birthdays: return "Birthdays"
         case .music: return "Music"
         case .photos: return "Photos"
-        case .appearance: return "Appearance"
+        case .widgetStudio: return "Widget Studio"
         case .keyboard: return "Keyboard"
+        case .themes: return "Themes"
         }
     }
     var symbol: String {
@@ -24,8 +27,9 @@ enum LauncherDestination: String, AppEnum {
         case .birthdays: return "gift.fill"
         case .music: return "music.note"
         case .photos: return "photo.fill"
-        case .appearance: return "paintpalette.fill"
+        case .widgetStudio: return "square.grid.2x2.fill"
         case .keyboard: return "keyboard.fill"
+        case .themes: return "paintpalette.fill"
         }
     }
     var url: URL { URL(string: "daydreamhub://\(rawValue)")! }
@@ -33,9 +37,12 @@ enum LauncherDestination: String, AppEnum {
 
 enum LauncherTheme: String, AppEnum {
     case pink, mint, lavender, butter, sky, peach, midnight, cream, personal
+    case activePack, danHeng, starrySky, flowery
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Theme")
     static var caseDisplayRepresentations: [LauncherTheme: DisplayRepresentation] = [
+        .activePack: "Applied Theme Pack",
+        .danHeng: "Dan Heng · Jade Cloud", .starrySky: "Starry Sky", .flowery: "Flower Garden",
         .pink: "Pastel Pink", .mint: "Mint", .lavender: "Lavender", .butter: "Butter",
         .sky: "Cloudy Sky", .peach: "Peach", .midnight: "Midnight", .cream: "Vanilla",
         .personal: "Personal Colors"
@@ -44,8 +51,10 @@ enum LauncherTheme: String, AppEnum {
 
 enum LauncherPattern: String, AppEnum {
     case stars, garden, checker, confetti, plain
+    case matchTheme, jadeClouds, starfield, petals
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Pattern")
     static var caseDisplayRepresentations: [LauncherPattern: DisplayRepresentation] = [
+        .matchTheme: "Match Theme", .jadeClouds: "Jade Clouds", .starfield: "Starfield", .petals: "Falling Petals",
         .stars: "Stars & Clouds", .garden: "Castle Garden", .checker: "Pixel Checks",
         .confetti: "Confetti", .plain: "Plain"
     ]
@@ -90,13 +99,13 @@ struct LauncherIntent: WidgetConfigurationIntent {
     @Parameter(title: "Tile 3", default: .photos)
     var third: LauncherDestination
 
-    @Parameter(title: "Tile 4", default: .appearance)
+    @Parameter(title: "Tile 4", default: .widgetStudio)
     var fourth: LauncherDestination
 
     @Parameter(title: "Tile 5", default: .keyboard)
     var fifth: LauncherDestination
 
-    @Parameter(title: "Theme", default: .pink)
+    @Parameter(title: "Theme", default: .activePack)
     var theme: LauncherTheme
 
     @Parameter(title: "Icon Style", default: .pixel)
@@ -108,7 +117,10 @@ struct LauncherIntent: WidgetConfigurationIntent {
     @Parameter(title: "Show Labels", default: true)
     var showLabels: Bool
 
-    @Parameter(title: "Background Pattern", default: .stars)
+    @Parameter(title: "Show Illustration", default: true)
+    var showIllustration: Bool
+
+    @Parameter(title: "Background Pattern", default: .matchTheme)
     var pattern: LauncherPattern
 
     @Parameter(title: "Frame Style", default: .sticker)

@@ -10,6 +10,10 @@ struct WidgetBackdrop: View {
         Canvas { context, size in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(background))
             guard pattern != .plain else { return }
+            if let motif = ThemeMotif(rawValue: pattern.rawValue), [.jadeClouds, .starfield, .petals].contains(motif) {
+                ThemeMotifPainter.paint(motif, in: context, size: size, accent: accent)
+                return
+            }
             let step: CGFloat = 17
             let columns = Int(size.width / step) + 2
             let rows = Int(size.height / step) + 2
@@ -28,7 +32,7 @@ struct WidgetBackdrop: View {
                             context.fill(Path(CGRect(x: origin.x + 6, y: origin.y + 6, width: width, height: width)),
                                          with: .color(accent.opacity(0.27)))
                         }
-                    case .stars, .garden:
+                    case .stars, .garden, .matchTheme:
                         if (x * 3 + y * 5) % (pattern == .garden ? 14 : 9) == 0 {
                             let cx = origin.x + 8, cy = origin.y + 8
                             for rect in [CGRect(x: cx + 3, y: cy, width: 3, height: 9),
@@ -36,11 +40,11 @@ struct WidgetBackdrop: View {
                                 context.fill(Path(rect), with: .color(accent.opacity(0.24)))
                             }
                         }
-                    case .plain: break
+                    case .plain, .jadeClouds, .starfield, .petals: break
                     }
                 }
             }
-            if pattern == .stars || pattern == .garden {
+            if pattern == .stars || pattern == .garden || pattern == .matchTheme {
                 // Tiny garland along the widget edge rather than a thick solid band.
                 for x in stride(from: CGFloat(16), through: size.width - 10, by: 37) {
                     context.fill(Path(CGRect(x: x, y: 3, width: 2, height: 6)), with: .color(accent.opacity(0.33)))

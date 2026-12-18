@@ -71,6 +71,8 @@ private struct PixelButton: View {
 struct MusicWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let state: MusicWidgetState
+    /// The applied theme pack supplies the motif and the medium widget's illustration.
+    private let pack = ThemePackStore.active()
 
     private var subtitle: String {
         if !state.hasTracks { return "Import music in app" }
@@ -82,7 +84,8 @@ struct MusicWidgetView: View {
             if family == .systemMedium { medium } else { small }
         }
         .containerBackground(for: .widget) {
-            WidgetBackdrop(background: Pastel.bg, accent: Pastel.border, pattern: .stars)
+            WidgetBackdrop(background: Pastel.bg, accent: Pastel.border,
+                           pattern: pack.flatMap { LauncherPattern(rawValue: $0.widgetMotif.rawValue) } ?? .stars)
         }
     }
 
@@ -117,7 +120,18 @@ struct MusicWidgetView: View {
 
     private var medium: some View {
         HStack(spacing: 16) {
-            PixelArt.music().frame(width: 64, height: 64)
+            if let pack, pack.illustration != .none {
+                ThemeIllustrationView(pack: pack)
+                    .frame(width: 84, height: 84)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Pastel.border, lineWidth: 1.5))
+                    .overlay(alignment: .bottomTrailing) {
+                        PixelArt.music().frame(width: 24, height: 24).offset(x: 5, y: 5)
+                    }
+                    .accessibilityHidden(true)
+            } else {
+                PixelArt.music().frame(width: 64, height: 64)
+            }
             VStack(alignment: .leading, spacing: 9) {
                 info
                 HStack(spacing: 12) {

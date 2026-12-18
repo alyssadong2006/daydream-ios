@@ -216,6 +216,59 @@ final class MusicLibrary: ObservableObject {
         publishWidgetState()
     }
 
+    // MARK: Backup
+
+    struct RestoreSummary: Equatable { var tracksAdded = 0; var tracksSkipped = 0; var playlistsAdded = 0; var playlistsUpdated = 0 }
+
+    /// Adds backed-up songs that aren't already in the library, then merges playlists. Never deletes.
+    /// `audioFile` returns the staged audio for a track ID; each file is checked for playability and moved in.
+    func restore(tracks incoming: [MusicTrack], audioFile: (UUID) -> URL?, playlists incomingPlaylists: [MusicPlaylist],
+                 shuffle: Bool?, repeatMode restoredRepeat: RepeatMode?) async -> RestoreSummary {
+        var summary = RestoreSummary()
+        let existing = Set(tracks.map(\.id))
+        try? fm.createDirectory(at: musicDir, withIntermediateDirectories: true)
+        for track in incoming {
+            guard !existing.contains(track.id), !tracks.contains(where: { $0.id == track.id }),
+                  let source = audioFile(track.id) else { summary.tracksSkipped += 1; continue }
+            let ext = source.pathExtension
+            let stored = ext.isEmpty ? track.id.uuidString : "\(track.id.uuidString).\(ext)"
+            let dest = musicDir.appendingPathComponent(stored)
+            guard !fm.fileExists(atPath: dest.path) else { summary.tracksSkipped += 1; continue }
+            do { try fm.moveItem(at: source, to: dest) } catch { summary.tracksSkipped += 1; continue }
+            let asset = AVURLAsset(url: dest)
+            let playable = (try? await asset.load(.isPlayable)) ?? false
+            let audioTracks = (try? await asset.loadTracks(withMediaType: .audio)) ?? []
+            guard playable, !audioTracks.isEmpty else {
+                try? fm.removeItem(at: dest); summary.tracksSkipped += 1; continue
+            }
+            let title = track.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            tracks.append(MusicTrack(id: track.id, title: title.isEmpty ? "Untitled" : String(title.prefix(300)),
+                                     artist: track.artist.map { String($0.prefix(300)) }, fileName: stored,
+                                     duration: track.duration.isFinite && track.duration >= 0 ? track.duration : 0,
+                                     addedAt: track.addedAt))
+            summary.tracksAdded += 1
+        }
+        if summary.tracksAdded > 0 { persist() }
+        let merged = store.merge(incomingPlaylists, knownTracks: Set(tracks.map(\.id)))
+        summary.playlistsAdded = merged.added
+        summary.playlistsUpdated = merged.updated
+        if merged.added + merged.updated > 0 { commitPlaylists() }
+        if let shuffle { shuffleEnabled = shuffle }
+        if let restoredRepeat { repeatMode = restoredRepeat }
+        rebuildOrder()
+        publishWidgetState()
+        return summary
+    }
+
+    /// Snapshot for backup export: tracks with an existing audio file, their files, playlists and settings.
+    func backupSnapshot() -> (tracks: [(MusicTrack, URL)], playlists: [MusicPlaylist], shuffle: Bool, repeatMode: RepeatMode) {
+        let files = tracks.compactMap { t -> (MusicTrack, URL)? in
+            let url = fileURL(for: t)
+            return fm.fileExists(atPath: url.path) ? (t, url) : nil
+        }
+        return (files, store.playlists, shuffleEnabled, repeatMode)
+    }
+
     // MARK: Queue
     /// IDs of the active source (All Songs or a playlist), limited to tracks that exist.
     private var sourceIDs: [UUID] {

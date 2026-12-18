@@ -29,10 +29,12 @@ for bundle in "$APP" "$APP/PlugIns/DaydreamHubKeyboard.appex" "$APP/PlugIns/Dayd
     exit 1
   fi
 done
-if [ ! -s "$APP/PlugIns/DaydreamHubKeyboard.appex/emoji-catalog.tsv" ]; then
-  printf 'Missing keyboard emoji catalog in the extension bundle.\n' >&2
-  exit 1
-fi
+for resource in emoji-catalog.tsv pinyin-dictionary.tsv; do
+  if [ ! -s "$APP/PlugIns/DaydreamHubKeyboard.appex/$resource" ]; then
+    printf 'Missing keyboard resource in the extension bundle: %s\n' "$resource" >&2
+    exit 1
+  fi
+done
 
 if codesign --verify "$APP" >/dev/null 2>&1; then
   printf 'Expected an unsigned build, but the app is already signed.\n' >&2

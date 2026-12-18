@@ -4,8 +4,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: '5.0'
-    MARKETING_VERSION: '1.0'
-    CURRENT_PROJECT_VERSION: '1'
+    MARKETING_VERSION: '1.1'
+    CURRENT_PROJECT_VERSION: '2'
     IPHONEOS_DEPLOYMENT_TARGET: '17.0'
     TARGETED_DEVICE_FAMILY: '1'
     GENERATE_INFOPLIST_FILE: YES
@@ -26,7 +26,10 @@ targets:
       - path: GoogleCalendar
       - path: Music
       - path: DaydreamHubKeyboard/EmojiCatalog.swift
+      - path: DaydreamHubKeyboard/EmojiSuggestions.swift
       - path: DaydreamHubKeyboard/KeyboardSuggestions.swift
+      - path: DaydreamHubKeyboard/PinyinInput.swift
+      - path: DaydreamHubKeyboard/KeyboardMotif.swift
     dependencies:
       - package: GoogleSignIn
         product: GoogleSignIn
@@ -70,6 +73,8 @@ targets:
       - path: DaydreamHubKeyboard
       - path: DaydreamHubKeyboard/emoji-catalog.tsv
         buildPhase: resources
+      - path: DaydreamHubKeyboard/pinyin-dictionary.tsv
+        buildPhase: resources
       - path: DaydreamHub/WidgetsSupport/DaydreamAppGroup.swift
       - path: DaydreamHub/Fonts/PixelifySans.ttf
         buildPhase: resources
@@ -97,6 +102,8 @@ targets:
       - path: DaydreamHubWidget
       - path: DaydreamHub/WidgetsSupport/DaydreamAppGroup.swift
       - path: DaydreamHub/App/PixelArt.swift
+      - path: DaydreamHub/App/ThemeArt.swift
+      - path: DaydreamHub/WidgetsSupport/ThemePack.swift
       - path: DaydreamHub/WidgetsSupport/MusicWidgetState.swift
       - path: DaydreamHub/WidgetsSupport/MusicWidgetControlIntent.swift
       - path: DaydreamHub/Fonts/PixelifySans.ttf
@@ -119,6 +126,8 @@ targets:
     sources:
       - path: DaydreamHubTests
       - path: DaydreamHubKeyboard/emoji-catalog.tsv
+        buildPhase: resources
+      - path: DaydreamHubKeyboard/pinyin-dictionary.tsv
         buildPhase: resources
     dependencies:
       - target: DaydreamHub

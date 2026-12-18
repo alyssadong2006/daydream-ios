@@ -4,15 +4,18 @@ import SwiftUI
 struct PixelSprite: View {
     let rows: [String]
     let palette: [Character: Color]
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         Canvas { ctx, size in
             let h = rows.count
             let w = rows.map(\.count).max() ?? 1
-            let px = floor(min(size.width / CGFloat(w), size.height / CGFloat(h)))
+            // Snap each art pixel to whole device pixels so large sprites stay crisp without seams.
+            let scale = max(displayScale, 1)
+            let px = floor(min(size.width / CGFloat(w), size.height / CGFloat(h)) * scale) / scale
             guard px > 0 else { return }
-            let ox = (size.width - px * CGFloat(w)) / 2
-            let oy = (size.height - px * CGFloat(h)) / 2
+            let ox = floor((size.width - px * CGFloat(w)) / 2 * scale) / scale
+            let oy = floor((size.height - px * CGFloat(h)) / 2 * scale) / scale
             for (y, row) in rows.enumerated() {
                 for (x, ch) in row.enumerated() {
                     guard let c = palette[ch] else { continue }
@@ -138,35 +141,6 @@ enum PixelArt {
             "y": col(1, 0.78, 0.40), "Y": col(1, 0.94, 0.62)])
     }
 
-    static func palette() -> PixelSprite {
-        var g = Grid(26, 24)
-        g.ellipse(13, 12, 12.6, 10.6, "o")
-        g.ellipse(13, 12, 11.6, 9.6, "s")
-        g.ellipse(12.4, 11.4, 11.2, 9.2, "B")
-        g.ellipse(11, 9.5, 8.5, 6, "L")
-        g.ellipse(12, 10.6, 8.6, 6.6, "B")
-        // shading: highlight arc top-left
-        for (x, y) in [(5, 7), (6, 5), (7, 4), (8, 3), (9, 3), (6, 6), (4, 9)] { g.set(x, y, "L") }
-        // thumb hole
-        g.orb(19.5, 17, 2.4, 2, light: "s", base: "h", shade: "h")
-        g.ellipse(19.5, 17, 1.6, 1.2, "h")
-        g.set(18, 16, "s")
-        // paint spots
-        g.orb(7, 11, 2.6, 2.3, light: "W", base: "R", shade: "r")
-        g.orb(12, 6.5, 2.6, 2.3, light: "W", base: "Y", shade: "y")
-        g.orb(18.5, 8, 2.6, 2.3, light: "W", base: "U", shade: "u")
-        g.orb(9, 17, 2.4, 2.1, light: "W", base: "M", shade: "m")
-        g.orb(15, 13.5, 2.2, 2, light: "W", base: "V", shade: "v")
-        return PixelSprite(rows: g.rows, palette: [
-            "o": ink, "L": col(1, 0.99, 0.94), "B": col(1, 0.94, 0.82), "s": col(0.93, 0.78, 0.66),
-            "h": col(0.84, 0.97, 0.90), "W": .white,
-            "R": col(1, 0.60, 0.72), "r": col(0.88, 0.38, 0.55),
-            "Y": col(1, 0.87, 0.42), "y": col(0.90, 0.67, 0.22),
-            "U": col(0.58, 0.78, 1), "u": col(0.36, 0.55, 0.88),
-            "M": col(0.60, 0.90, 0.72), "m": col(0.32, 0.68, 0.50),
-            "V": col(0.78, 0.66, 1), "v": col(0.55, 0.42, 0.85)])
-    }
-
     static func keyboard() -> PixelSprite {
         var g = Grid(28, 22)
         g.box(0, 2, 28, 19, light: "L", base: "B", shade: "s")
@@ -193,6 +167,45 @@ enum PixelArt {
             "o": ink, "L": col(0.93, 0.97, 1), "B": col(0.74, 0.85, 1), "s": col(0.55, 0.68, 0.92),
             "k": col(0.99, 0.98, 1), "W": .white, "d": col(0.78, 0.76, 0.92),
             "A": col(1, 0.62, 0.74), "T": col(1, 0.86, 0.45)])
+    }
+
+    static func palette() -> PixelSprite {
+        var g = Grid(26, 22)
+        g.ellipse(13, 11, 12.5, 10, "o")
+        g.ellipse(13, 11, 11.5, 9, "B")
+        g.ellipse(11.5, 9.5, 8, 6, "L")
+        // Thumb hole.
+        g.ellipse(17.5, 15.5, 2.6, 2.2, "o"); g.ellipse(17.5, 15.5, 1.6, 1.3, ".")
+        // Paint dabs.
+        for (x, y, c) in [(6.5, 8.5, "P"), (11.5, 5.5, "Y"), (17.5, 6.5, "M"), (6.5, 14.5, "S"), (20.5, 11.5, "V")] as [(Double, Double, Character)] {
+            g.ellipse(x, y, 2.4, 2.2, "o"); g.ellipse(x, y, 1.6, 1.4, c)
+        }
+        g.set(6, 8, "W"); g.set(11, 5, "W"); g.set(17, 6, "W")
+        // Brush.
+        for i in 0..<7 { g.set(19 + i / 2, 21 - i, "K") }
+        g.rect(22, 13, 2, 2, "P")
+        return PixelSprite(rows: g.rows, palette: [
+            "o": ink, "B": col(0.93, 0.80, 0.64), "L": col(0.98, 0.89, 0.76), "W": .white,
+            "P": col(1, 0.62, 0.74), "Y": col(1, 0.86, 0.45), "M": col(0.55, 0.85, 0.72),
+            "S": col(0.58, 0.78, 1), "V": col(0.76, 0.64, 0.98), "K": col(0.45, 0.32, 0.25)])
+    }
+
+    static func chest() -> PixelSprite {
+        var g = Grid(26, 22)
+        // Lid.
+        g.ellipse(13, 8, 12.5, 6.5, "o"); g.ellipse(13, 8, 11.5, 5.5, "B"); g.ellipse(12, 6.5, 9, 3, "L")
+        g.rect(0, 8, 26, 14, ".")
+        g.rect(0, 8, 26, 3, "o"); g.rect(1, 9, 24, 1, "b")
+        // Box.
+        g.box(1, 10, 24, 12, light: "L", base: "B", shade: "b")
+        // Bands and lock.
+        for x in [5, 19] { g.rect(x, 2, 2, 20, "G"); g.rect(x + 1, 2, 1, 20, "g") }
+        g.rect(10, 9, 6, 7, "o"); g.rect(11, 10, 4, 5, "G"); g.rect(12, 12, 2, 2, "o")
+        // Sparkles.
+        for (x, y) in [(1, 1), (24, 0)] { g.set(x, y, "W"); g.set(x + 1, y, "Y") }
+        return PixelSprite(rows: g.rows, palette: [
+            "o": ink, "B": col(0.86, 0.62, 0.45), "b": col(0.68, 0.45, 0.32), "L": col(0.95, 0.76, 0.58),
+            "G": col(1, 0.84, 0.42), "g": col(0.88, 0.66, 0.28), "W": .white, "Y": col(1, 0.86, 0.45)])
     }
 
     static func star(_ c: Color = Color(red: 1, green: 0.86, blue: 0.40)) -> PixelSprite {

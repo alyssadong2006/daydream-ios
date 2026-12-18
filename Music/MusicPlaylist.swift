@@ -69,6 +69,26 @@ struct PlaylistStore: Equatable {
         for i in playlists.indices { playlists[i].trackIDs.removeAll { $0 == trackID } }
     }
 
+    /// Backup restore: never deletes. Same ID → appends missing known tracks; new ID → added.
+    /// Track IDs not in `knownTracks` are dropped. Returns (added, updated) playlist counts.
+    @discardableResult
+    mutating func merge(_ incoming: [MusicPlaylist], knownTracks: Set<UUID>, limit: Int = 1_000) -> (added: Int, updated: Int) {
+        var added = 0, updated = 0
+        for p in incoming {
+            let ids = Self.unique(p.trackIDs).filter { knownTracks.contains($0) }
+            if let i = playlists.firstIndex(where: { $0.id == p.id }) {
+                let existing = Set(playlists[i].trackIDs)
+                let new = ids.filter { !existing.contains($0) }
+                if !new.isEmpty { playlists[i].trackIDs.append(contentsOf: new); updated += 1 }
+            } else if playlists.count < limit {
+                playlists.append(MusicPlaylist(id: p.id, name: String(Self.cleanName(p.name).prefix(200)),
+                                               trackIDs: ids, createdAt: p.createdAt))
+                added += 1
+            }
+        }
+        return (added, updated)
+    }
+
     private static func unique(_ ids: [UUID]) -> [UUID] {
         var seen = Set<UUID>(); return ids.filter { seen.insert($0).inserted }
     }
