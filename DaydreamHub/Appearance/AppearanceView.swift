@@ -432,6 +432,8 @@ struct KeyboardGuideView: View {
                             .pixelBody()
                         Text("Why Full Access? iOS only lets a keyboard read settings shared with its app when Full Access is on. Daydream Keyboard stays offline and does not send what you type anywhere, but Full Access is a broad iOS permission, so turn it on only if you're comfortable with that. Without it the keyboard uses its default look. The keyboard contains no networking code.")
                             .pixelBody(size: 12).opacity(0.8)
+                        Text("For every emoji or Simplified Chinese Pinyin, add Apple's Emoji and Chinese, Simplified keyboards in iOS Settings. Hold the 🌐 key to choose one. Daydream's ☺︎ page has favorites only; Apple's keyboards do not use Daydream's colors or fonts.")
+                            .pixelBody(size: 12).opacity(0.8)
                         Text("After changing settings or the photo, switch to another keyboard and back (tap the globe) to reload. Even with Allow Full Access on, a simulator build made with CODE_SIGNING_ALLOWED=NO may not share App Group entitlements, so the keyboard may not see these settings or the photo there. Test on a signed build, ideally on a real device.")
                             .pixelBody(size: 12).opacity(0.8)
                     }

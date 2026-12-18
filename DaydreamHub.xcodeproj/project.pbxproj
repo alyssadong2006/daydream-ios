@@ -60,6 +60,7 @@
 		E24871CBC8520D0128D2B187 /* PhotoCleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */; };
 		F0851433C043FB0332A82560 /* GoogleCalendarService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */; };
 		FA8E86EA8C19B672B20513D5 /* DaydreamHubWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */; };
+		FFDEDB075EA0800B6BE79126 /* GoogleCalendarDeleteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C91B502F18665620784B18A9 /* GoogleCalendarDeleteTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -141,6 +142,7 @@
 		C46DA36886F8CAE4744E04B5 /* GoogleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarService.swift; sourceTree = "<group>"; };
 		C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardPhotoStoreTests.swift; sourceTree = "<group>"; };
 		C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaydreamHubWidgetBundle.swift; sourceTree = "<group>"; };
+		C91B502F18665620784B18A9 /* GoogleCalendarDeleteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarDeleteTests.swift; sourceTree = "<group>"; };
 		D009DD11D371C29A3929B8B5 /* PhotoCleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCleanupView.swift; sourceTree = "<group>"; };
 		D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouTubeURLTests.swift; sourceTree = "<group>"; };
 		D1A6522B255C6F3F3DB01913 /* PhotoCleanupModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCleanupModel.swift; sourceTree = "<group>"; };
@@ -310,6 +312,7 @@
 				81C57922ACADB17F875231E6 /* BirthdayBackupTests.swift */,
 				27E604D4FD814CD788A54C0C /* BirthdayMathTests.swift */,
 				8E6758A80D5E447F1EC2DA25 /* DaydreamAppGroupTests.swift */,
+				C91B502F18665620784B18A9 /* GoogleCalendarDeleteTests.swift */,
 				94A89DAA4AB292C3E895D242 /* GoogleConfigurationTests.swift */,
 				49C21886B61535038FDCD1DE /* KeyboardFontTests.swift */,
 				C4E83E8E8E309B68E586D351 /* KeyboardPhotoStoreTests.swift */,
@@ -494,6 +497,7 @@
 				1D6EEA76022D77860848C1C3 /* BirthdayBackupTests.swift in Sources */,
 				0A2150447CAC4C947AED1A96 /* BirthdayMathTests.swift in Sources */,
 				9836AB14A905B3E922CC1D14 /* DaydreamAppGroupTests.swift in Sources */,
+				FFDEDB075EA0800B6BE79126 /* GoogleCalendarDeleteTests.swift in Sources */,
 				9AABFAEDB397BC3E36EA4A9A /* GoogleConfigurationTests.swift in Sources */,
 				D268EC7D043315566F6A726C /* KeyboardFontTests.swift in Sources */,
 				68A4B18C284D6F06FD17B4C5 /* KeyboardPhotoStoreTests.swift in Sources */,

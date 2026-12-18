@@ -24,7 +24,11 @@ enum GoogleCalendarError: LocalizedError {
         case .notSignedIn: return "Not signed in to Google."
         case .noPresenter: return "No view controller available to present Google sign-in."
         case .invalidBirthday: return "Birthday has an invalid month/day."
-        case .http(let c, let m): return "Google Calendar API error \(c): \(m)"
+        case .http(let c, let m):
+            if c == 412 {
+                return "Google Calendar's event version changed (412). Check the event in Google Calendar and try again; Daydream kept the local birthday."
+            }
+            return "Google Calendar API error \(c): \(m)"
         case .unsafeToDelete(let why): return "Refusing to modify event safely: \(why)"
         }
     }
@@ -205,7 +209,8 @@ final class GoogleCalendarService: ObservableObject {
                 }
                 let patch: [String: Any] = ["summary": summary,
                                             "extendedProperties": body["extendedProperties"]!]
-                _ = try await send("PATCH", path: "/calendars/\(enc(calendarID))/events/\(enc(eventID))", body: patch)
+                _ = try await send("PATCH", path: "/calendars/\(enc(calendarID))/events/\(enc(eventID))", body: patch,
+                                   ifMatch: try Self.eventETag(existing))
                 status = "Updated \(birthday.nickname)"
                 return (eventID, calendarID)
             }
@@ -249,10 +254,11 @@ final class GoogleCalendarService: ObservableObject {
             throw GoogleCalendarError.invalidBirthday
         }
         let path = "/calendars/\(enc(calendarID))/events/\(enc(eventID))"
+        let version = try Self.eventETag(event)
 
         if start >= next {
             // No past occurrence exists: safe to delete the whole series.
-            _ = try await send("DELETE", path: path, body: nil)
+            _ = try await send("DELETE", path: path, body: nil, ifMatch: version)
             status = "Deleted \(birthday.nickname)"
             return
         }
@@ -270,7 +276,7 @@ final class GoogleCalendarService: ObservableObject {
             .filter { !$0.uppercased().hasPrefix("UNTIL=") && !$0.uppercased().hasPrefix("COUNT=") }
         let newRule = "RRULE:" + (parts + ["UNTIL=\(compactString(lastKept))"]).joined(separator: ";")
         let others = rec.filter { !$0.uppercased().hasPrefix("RRULE:") }
-        _ = try await send("PATCH", path: path, body: ["recurrence": [newRule] + others])
+        _ = try await send("PATCH", path: path, body: ["recurrence": [newRule] + others], ifMatch: version)
         // Verify rather than claim success if Google retains a modified future instance.
         // A remaining exception requires attention; keep the local birthday so its event ID is not lost.
         let cutoff = ISO8601DateFormatter().string(from: next)
@@ -285,6 +291,15 @@ final class GoogleCalendarService: ObservableObject {
     }
 
     // MARK: HTTP
+
+    /// Use the version from the event just read, never a wildcard or an old cached copy.
+    /// A concurrent edit makes Google reject the mutation instead of overwriting it.
+    static func eventETag(_ event: [String: Any]) throws -> String {
+        guard let etag = event["etag"] as? String, !etag.isEmpty, etag != "*" else {
+            throw GoogleCalendarError.unsafeToDelete("Google did not return an event version; no changes were made")
+        }
+        return etag
+    }
 
     private func encQuery(_ s: String) -> String {
         s.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=?+"))) ?? s
@@ -303,16 +318,24 @@ final class GoogleCalendarService: ObservableObject {
         }
     }
 
-    private func send(_ method: String, path: String, body: [String: Any]?) async throws -> Data {
-        let token = try await accessToken()
-        guard let url = URL(string: base + path) else { throw GoogleCalendarError.http(0, "Bad URL") }
+    static func request(_ method: String, url: URL, token: String, body: [String: Any]?, ifMatch: String?) throws -> URLRequest {
         var req = URLRequest(url: url)
         req.httpMethod = method
+        // The delete path validates a freshly fetched event version; do not trust a cached GET.
+        if method == "GET" { req.cachePolicy = .reloadIgnoringLocalCacheData }
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let ifMatch { req.setValue(ifMatch, forHTTPHeaderField: "If-Match") }
         if let body {
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
+        return req
+    }
+
+    private func send(_ method: String, path: String, body: [String: Any]?, ifMatch: String? = nil) async throws -> Data {
+        let token = try await accessToken()
+        guard let url = URL(string: base + path) else { throw GoogleCalendarError.http(0, "Bad URL") }
+        let req = try Self.request(method, url: url, token: token, body: body, ifMatch: ifMatch)
         let (data, resp) = try await URLSession.shared.data(for: req)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
         guard (200..<300).contains(code) else {
