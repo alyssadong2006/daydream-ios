@@ -49,6 +49,7 @@ struct WidgetStudioView: View {
     @AppStorage("widgetInkHex", store: StudioStore.defaults) private var inkHex = "4B3560"
     @AppStorage("widgetBorderHex", store: StudioStore.defaults) private var borderHex = "644878"
     @State private var refreshTask: Task<Void, Never>?
+    @State private var refreshPending = false
     private let caption = Color(red: 0.28, green: 0.20, blue: 0.37)
 
     private func binding(_ hex: Binding<String>) -> Binding<Color> {
@@ -57,13 +58,19 @@ struct WidgetStudioView: View {
     }
 
     private func refreshSoon() {
+        refreshPending = true
         refreshTask?.cancel()
         refreshTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
-            WidgetCenter.shared.reloadTimelines(ofKind: "DaydreamHubLauncher")
-            WidgetCenter.shared.reloadTimelines(ofKind: MusicWidgetState.widgetKind)
+            reloadWidgets()
+            refreshPending = false
         }
+    }
+
+    private func reloadWidgets() {
+        WidgetCenter.shared.reloadTimelines(ofKind: "DaydreamHubLauncher")
+        WidgetCenter.shared.reloadTimelines(ofKind: MusicWidgetState.widgetKind)
     }
 
     var body: some View {
@@ -95,7 +102,7 @@ struct WidgetStudioView: View {
                     .padding(9)
                     .background(Color(studioHex: backgroundHex), in: RoundedRectangle(cornerRadius: 18))
                     .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(studioHex: borderHex), lineWidth: 2))
-                    Text("These colors also style the Music widget. Add a widget to see its full layout.")
+                    Text("Quick Launcher uses these colors only when its Theme is Personal Colors (set in Edit Widget). Music widget uses them automatically. iOS can take a moment to refresh.")
                         .font(.custom("PixelifySans-Regular", size: 13, relativeTo: .caption))
                 }
                 .studioPanel(Color(red: 0.93, green: 0.89, blue: 1))
@@ -126,7 +133,14 @@ struct WidgetStudioView: View {
         .onChange(of: tileHex) { _, _ in StudioStore.backUp(); refreshSoon() }
         .onChange(of: inkHex) { _, _ in StudioStore.backUp(); refreshSoon() }
         .onChange(of: borderHex) { _, _ in StudioStore.backUp(); refreshSoon() }
-        .onDisappear { refreshTask?.cancel() }
+        .onDisappear {
+            // A quick return to the Home Screen used to cancel the debounced refresh.
+            refreshTask?.cancel()
+            if refreshPending {
+                reloadWidgets()
+                refreshPending = false
+            }
+        }
     }
 
     private func sample(_ art: PixelSprite, _ title: String) -> some View {
