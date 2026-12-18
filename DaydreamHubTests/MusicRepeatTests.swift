@@ -35,4 +35,23 @@ final class MusicRepeatTests: XCTestCase {
         }
         library.repeatMode = .off
     }
+
+    func testTimeKeepsAdvancingAfterSeeking() async throws {
+        let library = MusicLibrary.shared
+        for t in library.tracks { library.delete(t) }
+        let source = try makeAudio(seconds: 10)
+        try await library.importDownloadedAudio(from: source, title: "Seek test")
+        let track = try XCTUnwrap(library.tracks.first { $0.title == "Seek test" })
+        defer { library.delete(track) }
+        library.repeatMode = .off
+        library.play(track)
+        try await Task.sleep(for: .seconds(0.6))
+        library.seek(to: 6)
+        try await Task.sleep(for: .seconds(0.4))
+        let afterSeek = library.currentTime
+        try await Task.sleep(for: .seconds(1.6))
+        XCTAssertGreaterThan(afterSeek, 5.5, "time should jump to the seek point")
+        XCTAssertGreaterThan(library.currentTime, afterSeek + 1.0, "time should keep counting after a seek")
+        library.pause()
+    }
 }

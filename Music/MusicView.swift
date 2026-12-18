@@ -5,8 +5,6 @@ struct MusicView: View {
     @ObservedObject var library: MusicLibrary
     @State private var showImporter = false
     @State private var showYouTubeImporter = false
-    @State private var scrubbing = false
-    @State private var scrubValue: Double = 0
     @State private var section = 0   // 0 = Songs, 1 = Playlists
     @State private var newPlaylistName = ""
     @State private var showNewPlaylist = false
@@ -243,17 +241,7 @@ struct MusicView: View {
         VStack(spacing: 8) {
             Text(library.currentTrack?.title ?? "").font(MusicTheme.font(18, .headline)).foregroundStyle(MusicTheme.ink).lineLimit(1)
             if let a = library.currentTrack?.artist { Text(a).font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75)) }
-            Slider(value: Binding(get: { scrubbing ? scrubValue : library.currentTime },
-                                  set: { scrubValue = $0 }),
-                   in: 0...max(library.duration, 1)) { editing in
-                scrubbing = editing
-                if !editing { library.seek(to: scrubValue) }
-            }
-            HStack {
-                Text(fmt(scrubbing ? scrubValue : library.currentTime))
-                Spacer()
-                Text(fmt(library.duration))
-            }.font(.caption2).monospacedDigit().foregroundStyle(MusicTheme.ink.opacity(0.75))
+            ScrubBar(library: library)
             HStack(spacing: 28) {
                 Button { library.shuffleEnabled.toggle() } label: {
                     Image(systemName: "shuffle").foregroundStyle(library.shuffleEnabled ? Color.accentColor : MusicTheme.ink.opacity(0.6))
@@ -282,6 +270,64 @@ struct MusicView: View {
     }
 
     private func fmt(_ s: Double) -> String {
+        guard s.isFinite, s >= 0 else { return "0:00" }
+        let t = Int(s); return String(format: "%d:%02d", t / 60, t % 60)
+    }
+}
+
+/// Progress bar with its own identity so frequent time updates can't swallow the
+/// "drag ended" event; a watchdog finishes a seek if iOS never delivers it.
+private struct ScrubBar: View {
+    @ObservedObject var library: MusicLibrary
+    @State private var dragging = false
+    @State private var dragValue: Double = 0
+    @State private var lastChange = Date.distantPast
+
+    private var shown: Double { dragging ? dragValue : library.currentTime }
+
+    private func commit() {
+        guard dragging else { return }
+        dragging = false
+        library.seek(to: dragValue)
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Slider(value: Binding(get: { shown },
+                                  set: { value in
+                                      if !dragging { dragging = true }
+                                      dragValue = value
+                                      lastChange = Date()
+                                  }),
+                   in: 0...max(library.duration, 1)) { editing in
+                if editing {
+                    if !dragging { dragValue = library.currentTime }
+                    dragging = true
+                    lastChange = Date()
+                } else {
+                    commit()
+                }
+            }
+            HStack {
+                Text(MusicTime.format(shown))
+                Spacer()
+                Text(MusicTime.format(library.duration))
+            }
+            .font(.caption2).monospacedDigit().foregroundStyle(MusicTheme.ink.opacity(0.75))
+        }
+        // Safety net: if the release is lost, finish the seek after a short pause.
+        .task(id: lastChange) {
+            guard dragging else { return }
+            try? await Task.sleep(for: .seconds(1.2))
+            if !Task.isCancelled, dragging, Date().timeIntervalSince(lastChange) >= 1.1 { commit() }
+        }
+        .onChange(of: library.currentTrackID) { _, _ in dragging = false }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+enum MusicTime {
+    static func format(_ s: Double) -> String {
         guard s.isFinite, s >= 0 else { return "0:00" }
         let t = Int(s); return String(format: "%d:%02d", t / 60, t % 60)
     }

@@ -427,6 +427,8 @@ final class MusicLibrary: ObservableObject {
     }
 
     func seek(to seconds: Double) {
+        // Show the new position right away instead of waiting for the seek to finish.
+        currentTime = seconds
         player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)) { [weak self] _ in
             Task { @MainActor in self?.currentTime = seconds; self?.updateNowPlayingProgress() }
         }
