@@ -302,6 +302,11 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     private var variantOptions: [EmojiCatalog.Entry] = []
     private var activeVariantGroup: EmojiCatalog.Group?
     private var variantSelection = 0
+    private var variantDefaultIndex = 0
+    private var variantPressX: CGFloat = 0
+    private var variantEdgeOffset = 0
+    private var variantEdgeDirection = 0
+    private var variantEdgeTimer: Timer?
     private var selectedEmojiCategory: String?
     private var categoryButtons: [UIButton] = []
     private var heightConstraint: NSLayoutConstraint?
@@ -768,6 +773,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
                   index.item < emojiGroups.count,
                   let cell = grid.cellForItem(at: index) else { return }
             hideKeyPopup()
+            variantPressX = hold.location(in: view).x
             showVariantStrip(for: emojiGroups[index.item], above: cell)
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         case .changed:
@@ -820,6 +826,8 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         activeVariantGroup = group
         variantOptions = options
         variantSelection = defaultIndex
+        variantDefaultIndex = defaultIndex
+        variantEdgeOffset = 0
         variantStrip = strip
         view.addSubview(strip)
         let maxOffset = max(0, strip.contentSize.width - strip.bounds.width)
@@ -828,16 +836,29 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     }
 
     private func selectVariant(at point: CGPoint) {
-        guard let strip = variantStrip, !variantOptions.isEmpty else { return }
-        let x = point.x - strip.frame.minX
-        let maxOffset = max(0, strip.contentSize.width - strip.bounds.width)
-        // Continue through long mixed-tone sequences when the finger reaches an edge.
-        if x > strip.bounds.width - 26 {
-            strip.contentOffset.x = min(maxOffset, strip.contentOffset.x + 12)
-        } else if x < 26 {
-            strip.contentOffset.x = max(0, strip.contentOffset.x - 12)
+        guard variantStrip != nil, !variantOptions.isEmpty else { return }
+        let movement = Int((point.x - variantPressX) / 40)
+        let direction = abs(point.x - variantPressX) < 28 ? 0 :
+            (point.x >= view.bounds.maxX - 22 ? 1 : (point.x <= 22 ? -1 : 0))
+        if direction != variantEdgeDirection {
+            variantEdgeTimer?.invalidate()
+            variantEdgeDirection = direction
+            if direction != 0 {
+                variantEdgeTimer = Timer.scheduledTimer(withTimeInterval: 0.13, repeats: true) { [weak self] _ in
+                    guard let self, self.variantStrip != nil else { return }
+                    self.variantEdgeOffset += direction
+                    self.highlightVariant(self.variantDefaultIndex + movement + self.variantEdgeOffset)
+                }
+            }
         }
-        variantSelection = min(variantOptions.count - 1, max(0, Int(floor((x + strip.contentOffset.x) / 46))))
+        highlightVariant(variantDefaultIndex + movement + variantEdgeOffset)
+    }
+
+    private func highlightVariant(_ index: Int) {
+        guard let strip = variantStrip, !variantOptions.isEmpty else { return }
+        variantSelection = min(variantOptions.count - 1, max(0, index))
+        // Scroll to expose combinations beyond the first few visible options.
+        strip.scrollRectToVisible(variantLabels[variantSelection].frame.insetBy(dx: -4, dy: 0), animated: false)
         updateVariantHighlight()
     }
 
@@ -849,6 +870,10 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     }
 
     private func hideVariantStrip() {
+        variantEdgeTimer?.invalidate()
+        variantEdgeTimer = nil
+        variantEdgeDirection = 0
+        variantEdgeOffset = 0
         variantStrip?.removeFromSuperview()
         variantStrip = nil
         activeVariantGroup = nil

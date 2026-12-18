@@ -5,7 +5,7 @@ The keyboard is a **custom keyboard extension**, not a skin for Apple's keyboard
 | Native iOS feature | Daydream status | Constraint / next step |
 | --- | --- | --- |
 | Letter, number, symbol keys, caps lock, Return, Delete | Implemented; key sizes are modestly increased | Verify touch targets, repeat Delete, landscape and smaller phones on-device. |
-| Word suggestions and conservative autocorrection | Local `UITextChecker` + Daydream suggestion row | **Not Apple QuickType** or Apple's personalized/inline prediction. The host app may reserve its own accessory area above the keyboard. |
+| Word suggestions and conservative autocorrection | Local `UITextChecker` + horizontally scrollable Daydream suggestion row | **Not Apple QuickType** or Apple's personalized/inline prediction. The host app may reserve its own accessory area above the keyboard. |
 | Emoji from typed English words | Offline Unicode-name/keyword matches in Daydream's suggestion row | Limited vocabulary and context, not Apple's predictive model; verify candidate selection on-device. |
 | Emoji keyboard and press/slide variants | OS-filtered bundled Unicode list; one default tile per identifiable family | Long-press picker groups known skin-tone, gender and couple/family forms. Unsupported device emoji are filtered conservatively; Apple's Genmoji, stickers, and Memoji are unavailable here. |
 | Simplified Chinese Pinyin | Small offline dictionary; raw Latin text is marked in the field until a candidate is selected | Not Apple's full Chinese input engine. Switching to EN without choosing preserves Latin letters; verify in multiple host apps. |
