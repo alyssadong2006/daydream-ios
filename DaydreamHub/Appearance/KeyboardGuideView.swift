@@ -344,7 +344,7 @@ struct KeyboardGuideView: View {
                             .font(.custom("PixelifySans-Regular", size: 16, relativeTo: .body))
                             .padding(10).background(Color.white)
                             .overlay(Rectangle().stroke(PixelStyle.ink, lineWidth: 3))
-                        Text("Try these:\n• Tap 中 and type nihao: the Latin letters appear in the field until you choose 你好. Tap EN to keep the Latin letters instead.\n• Tap › for more Pinyin choices; space chooses the first visible candidate.\n• Type party, dance or pensive for a local emoji match; swipe the suggestion row sideways for more word choices. Hold an emoji tile and slide left or right for variations. 🌐 switches to Apple's keyboards.")
+                        Text("Try these:\n• Tap 中 and type nihao: the Latin letters appear in the field until you choose 你好. Tap EN to keep the Latin letters instead.\n• Swipe the candidate bar sideways for more Pinyin choices; space chooses the first candidate.\n• Type party, dance or pensive for a local emoji match; swipe the suggestion row sideways for more word choices. Hold an emoji tile and slide left or right for variations. 🌐 switches to Apple's keyboards.")
                             .pixelBody(size: 13)
                         Text("Passwords, some number fields, and apps that disallow third-party keyboards use the system keyboard instead.")
                             .pixelBody(size: 12).opacity(0.75)

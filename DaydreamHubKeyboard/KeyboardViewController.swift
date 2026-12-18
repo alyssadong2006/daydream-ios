@@ -275,6 +275,9 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     private var pinyinReady = false
     private var chineseCandidates: [String] = []
     private var chineseCandidateOffset = 0
+    /// Chinese candidates fill the swipeable strip; English uses the first 10 slots.
+    private static let pinyinCandidateLimit = 30
+    private static let suggestionSlots = 30
     private var shiftState: ShiftState = .off
     private var lastShiftTap = Date.distantPast
 
@@ -348,7 +351,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         suggestionBar.distribution = .fill
         suggestionBar.spacing = 4
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
-        for index in 0..<10 {
+        for index in 0..<Self.suggestionSlots {
             let button = UIButton(type: .custom)
             button.tag = index
             button.titleLabel?.font = .systemFont(ofSize: 14, weight: .medium)
@@ -1261,7 +1264,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             }
             return
         }
-        chineseCandidates = PinyinInput.candidates(for: pinyinBuffer, limit: 12)
+        chineseCandidates = PinyinInput.candidates(for: pinyinBuffer, limit: Self.pinyinCandidateLimit)
         chineseCandidateOffset = 0
         renderPinyinCandidates()
     }
@@ -1275,17 +1278,12 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
                     (pinyinBuffer.isEmpty ? "中文拼音 · Type pinyin" : "No match · space keeps pinyin")
                 setSuggestionButton(button, title: index == 0 ? message : nil, enabled: false,
                                     fullWidth: index == 0)
-            } else if index == 3 {
-                let more = chineseCandidates.count > 3
-                setSuggestionButton(button, title: more ? "›" : nil, enabled: more,
-                                    label: "More Chinese candidates")
-            } else if index > 3 {
-                setSuggestionButton(button, title: nil, enabled: false)
             } else {
-                let candidateIndex = chineseCandidateOffset + index
-                let candidate = candidateIndex < chineseCandidates.count ? chineseCandidates[candidateIndex] : nil
+                // One continuous strip: swipe sideways through every candidate.
+                let candidate = index < chineseCandidates.count ? chineseCandidates[index] : nil
                 setSuggestionButton(button, title: candidate, enabled: true,
-                                    label: candidate.map { "Use Chinese candidate \($0)" })
+                                    label: candidate.map { "Use Chinese candidate \($0), \(index + 1) of \(chineseCandidates.count)" },
+                                    compact: true)
             }
         }
     }
@@ -1303,14 +1301,18 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     }
 
     private func setSuggestionButton(_ button: UIButton, title: String?, enabled: Bool,
-                                     label: String? = nil, isEmoji: Bool = false, fullWidth: Bool = false) {
+                                     label: String? = nil, isEmoji: Bool = false, fullWidth: Bool = false,
+                                     compact: Bool = false) {
         button.isHidden = title == nil
         button.isEnabled = title != nil && enabled
         button.setTitle(title, for: .normal)
         button.accessibilityLabel = label ?? title
         button.titleLabel?.font = isEmoji ? .systemFont(ofSize: 23) : .systemFont(ofSize: 14, weight: .medium)
+        // Chinese candidates are narrower (about 17 pt per character) so more fit before swiping.
         suggestionWidths[button.tag].constant = fullWidth ? max(170, view.bounds.width - 4)
-            : (isEmoji ? 56 : min(160, max(76, CGFloat(title?.count ?? 0) * 9 + 24)))
+            : isEmoji ? 56
+            : compact ? min(150, max(44, CGFloat(title?.count ?? 0) * 17 + 20))
+            : min(160, max(76, CGFloat(title?.count ?? 0) * 9 + 24))
     }
 
     private var canCorrectText: Bool {
@@ -1347,13 +1349,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         guard button.isEnabled else { return }
         if language == .chinese && page == .letters {
             guard !pinyinBuffer.isEmpty else { return }
-            if button.tag == 3 {
-                chineseCandidateOffset = chineseCandidateOffset + 3 >= chineseCandidates.count
-                    ? 0 : chineseCandidateOffset + 3
-                renderPinyinCandidates()
-                return
-            }
-            let chosenIndex = chineseCandidateOffset + button.tag
+            let chosenIndex = button.tag
             guard chosenIndex < chineseCandidates.count else { return }
             guard composingDocumentID == textDocumentProxy.documentIdentifier else {
                 clearChineseComposition(); updateStatus(); scheduleSuggestions(); return
