@@ -2,12 +2,14 @@ import AppIntents
 import WidgetKit
 
 enum LauncherDestination: String, AppEnum {
-    case birthdays, music, photos, appearance, keyboard
+    case birthdays, music, photos, keyboard
+    // Keep the raw value for widgets previously configured for the removed Icons screen.
+    case widgetStudio = "appearance"
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "Shortcut")
     static var caseDisplayRepresentations: [LauncherDestination: DisplayRepresentation] = [
         .birthdays: "Birthdays", .music: "Music", .photos: "Photos",
-        .appearance: "Appearance", .keyboard: "Keyboard"
+        .widgetStudio: "Widget Studio", .keyboard: "Keyboard"
     ]
 
     var title: String {
@@ -15,7 +17,7 @@ enum LauncherDestination: String, AppEnum {
         case .birthdays: return "Birthdays"
         case .music: return "Music"
         case .photos: return "Photos"
-        case .appearance: return "Appearance"
+        case .widgetStudio: return "Widget Studio"
         case .keyboard: return "Keyboard"
         }
     }
@@ -24,7 +26,7 @@ enum LauncherDestination: String, AppEnum {
         case .birthdays: return "gift.fill"
         case .music: return "music.note"
         case .photos: return "photo.fill"
-        case .appearance: return "paintpalette.fill"
+        case .widgetStudio: return "square.grid.2x2.fill"
         case .keyboard: return "keyboard.fill"
         }
     }
@@ -90,7 +92,7 @@ struct LauncherIntent: WidgetConfigurationIntent {
     @Parameter(title: "Tile 3", default: .photos)
     var third: LauncherDestination
 
-    @Parameter(title: "Tile 4", default: .appearance)
+    @Parameter(title: "Tile 4", default: .widgetStudio)
     var fourth: LauncherDestination
 
     @Parameter(title: "Tile 5", default: .keyboard)

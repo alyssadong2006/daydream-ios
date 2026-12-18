@@ -92,7 +92,7 @@ private struct ShortcutArt: View {
                 case .birthdays: PixelArt.gift()
                 case .music: PixelArt.music()
                 case .photos: PixelArt.photos()
-                case .appearance: PixelArt.palette()
+                case .widgetStudio: PixelArt.star()
                 case .keyboard: PixelArt.keyboard()
                 }
             }

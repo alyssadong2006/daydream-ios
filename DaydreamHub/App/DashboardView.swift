@@ -1,7 +1,9 @@
 import SwiftUI
 
 enum HubRoute: String, Hashable {
-    case birthdays, music, photos, appearance, keyboard
+    case birthdays, music, photos, keyboard
+    // Keep the old URL working for previously installed Quick Launcher widgets.
+    case widgetStudio = "appearance"
 }
 
 struct DashboardView: View {
@@ -27,36 +29,21 @@ struct DashboardView: View {
                         .padding(14)
                         .background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                     LazyVGrid(columns: columns, spacing: 16) {
-                        NavigationLink {
-                            BirthdaysView(store: birthdays, google: google)
-                        } label: {
+                        NavigationLink(value: HubRoute.birthdays) {
                             ModuleTile(art: PixelArt.gift(), title: "Birthdays", detail: "\(birthdays.birthdays.count) saved", fill: Color(red: 1, green: 0.88, blue: 0.92))
                         }
-                        NavigationLink {
-                            MusicView(library: music)
-                        } label: {
+                        NavigationLink(value: HubRoute.music) {
                             ModuleTile(art: PixelArt.music(), title: "Music", detail: "Play offline", fill: Color(red: 0.91, green: 0.86, blue: 1))
                         }
-                        NavigationLink {
-                            PhotoCleanupView()
-                        } label: {
+                        NavigationLink(value: HubRoute.photos) {
                             ModuleTile(art: PixelArt.photos(), title: "Photos", detail: "Tidy up", fill: Color(red: 0.84, green: 0.94, blue: 1))
                         }
-                        NavigationLink {
-                            AppearanceView()
-                        } label: {
-                            ModuleTile(art: PixelArt.palette(), title: "Icons", detail: "Pick a look", fill: Color(red: 0.84, green: 0.97, blue: 0.90))
+                        NavigationLink(value: HubRoute.widgetStudio) {
+                            ModuleTile(art: PixelArt.star(), title: "Widget Studio", detail: "Paint your widgets", fill: Color(red: 0.84, green: 0.97, blue: 0.90))
                         }
                     }
-                    NavigationLink {
-                        KeyboardGuideView()
-                    } label: {
+                    NavigationLink(value: HubRoute.keyboard) {
                         KeyboardBanner()
-                    }
-                    NavigationLink {
-                        WidgetStudioView()
-                    } label: {
-                        WidgetStudioBanner()
                     }
                 }
                 .buttonStyle(.plain)
@@ -72,17 +59,20 @@ struct DashboardView: View {
                 case .birthdays: BirthdaysView(store: birthdays, google: google)
                 case .music: MusicView(library: music)
                 case .photos: PhotoCleanupView()
-                case .appearance: AppearanceView()
+                case .widgetStudio: WidgetStudioView()
                 case .keyboard: KeyboardGuideView()
                 }
             }
-            .onChange(of: deepLink) { _, destination in
-                guard let destination else { return }
-                path = NavigationPath()
-                path.append(destination)
-                deepLink = nil
-            }
+            .onChange(of: deepLink) { _, destination in navigate(to: destination) }
+            .onAppear { navigate(to: deepLink) }
         }
+    }
+
+    private func navigate(to destination: HubRoute?) {
+        guard let destination else { return }
+        path = NavigationPath()
+        path.append(destination)
+        deepLink = nil
     }
 
     private var header: some View {
@@ -138,35 +128,6 @@ private struct KeyboardBanner: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Keyboard")
         .accessibilityValue("Set up your keyboard")
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-private struct WidgetStudioBanner: View {
-    private let ink = Color(red: 0.30, green: 0.22, blue: 0.40)
-
-    var body: some View {
-        HStack(spacing: 16) {
-            PixelArt.star().frame(width: 75, height: 70)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Widget Studio")
-                    .font(.custom("PixelifySans-Regular", size: 18, relativeTo: .headline))
-                    .foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.7)
-                Text("Paint your shortcuts")
-                    .font(.custom("PixelifySans-Regular", size: 13, relativeTo: .caption))
-                    .foregroundStyle(ink.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            Spacer(minLength: 4)
-            PixelArt.heart().frame(width: 18, height: 16)
-        }
-        .padding(.horizontal, 18).padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .background(Color(red: 0.90, green: 0.86, blue: 1), in: RoundedRectangle(cornerRadius: 26))
-        .overlay(RoundedRectangle(cornerRadius: 26).strokeBorder(.white, lineWidth: 3))
-        .shadow(color: ink.opacity(0.10), radius: 8, y: 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Widget Studio")
-        .accessibilityValue("Customize your quick launcher colors")
         .accessibilityAddTraits(.isButton)
     }
 }

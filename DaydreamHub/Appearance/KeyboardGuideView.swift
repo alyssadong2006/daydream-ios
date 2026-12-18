@@ -3,108 +3,6 @@ import PhotosUI
 import ImageIO
 import UniformTypeIdentifiers
 
-struct AppearanceView: View {
-    @State private var importing = false
-    @State private var selectedPhoto: PhotosPickerItem?
-    @State private var image: UIImage?
-    @State private var exportURL: URL?
-    @State private var message: String?
-
-    var body: some View {
-        ZStack {
-            PixelWallpaper().ignoresSafeArea()
-            ScrollView {
-                VStack(spacing: 16) {
-                    PixelCard(title: "Icon artwork", fill: Color(red: 0.84, green: 0.97, blue: 0.90)) {
-                        if let image {
-                            Image(uiImage: image).resizable().scaledToFit().frame(height: 180)
-                                .frame(maxWidth: .infinity)
-                                .clipShape(Rectangle())
-                                .overlay(Rectangle().stroke(PixelStyle.ink, lineWidth: 3))
-                        }
-                        PhotosPicker(selection: $selectedPhoto, matching: .images) {
-                            PixelButtonLabel(text: "Choose from Photos", systemImage: "photo.on.rectangle")
-                        }
-                        Button { importing = true } label: {
-                            PixelButtonLabel(text: "Choose from Files", systemImage: "folder")
-                        }
-                        if let exportURL {
-                            ShareLink(item: exportURL) {
-                                PixelButtonLabel(text: "Share icon image", systemImage: "square.and.arrow.up")
-                            }
-                        }
-                    }
-                    PixelCard(title: "Home Screen launcher", fill: Color(red: 0.91, green: 0.86, blue: 1)) {
-                        Text("1. Export your image above.\n2. In Apple's Shortcuts app, create a shortcut with the Open App action and choose the app.\n3. Tap Share → Add to Home Screen. Choose your exported image as its icon.")
-                            .pixelBody()
-                        Text("This makes a shortcut to an app. It cannot replace the app's actual icon or its notification badge.")
-                            .pixelBody(size: 12).opacity(0.75)
-                    }
-                }
-                .padding(16)
-            }
-        }
-        .navigationTitle("Appearance")
-        .tint(Color(red: 0.24, green: 0.54, blue: 0.46))
-        .onChange(of: selectedPhoto) { _, item in
-            guard let item else { return }
-            Task {
-                do {
-                    guard let data = try await item.loadTransferable(type: Data.self) else { throw ImportError.unavailable }
-                    try prepareImage(data)
-                } catch { message = error.localizedDescription }
-            }
-        }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.png, .jpeg]) { result in
-            do {
-                let url = try result.get()
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                try prepareImage(Data(contentsOf: url))
-            } catch { message = error.localizedDescription }
-        }
-        .alert("Could not import image", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
-            Button("OK", role: .cancel) { message = nil }
-        } message: { Text(message ?? "") }
-    }
-
-    private func prepareImage(_ data: Data) throws {
-        guard let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
-              let thumbnail = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, [
-                  kCGImageSourceCreateThumbnailFromImageAlways: true,
-                  kCGImageSourceCreateThumbnailWithTransform: true,
-                  kCGImageSourceThumbnailMaxPixelSize: 2048
-              ] as CFDictionary) else { throw ImportError.unavailable }
-        let source = UIImage(cgImage: thumbnail)
-        let canvas = CGSize(width: 1024, height: 1024)
-        let renderer = UIGraphicsImageRenderer(size: canvas, format: {
-            let format = UIGraphicsImageRendererFormat()
-            format.opaque = true
-            return format
-        }())
-        let output = renderer.image { context in
-            UIColor.white.setFill()
-            context.cgContext.fill(CGRect(origin: .zero, size: canvas))
-            let scale = max(canvas.width / source.size.width, canvas.height / source.size.height)
-            let size = CGSize(width: source.size.width * scale, height: source.size.height * scale)
-            source.draw(in: CGRect(x: (canvas.width - size.width) / 2,
-                                   y: (canvas.height - size.height) / 2,
-                                   width: size.width, height: size.height))
-        }
-        guard let png = output.pngData() else { throw ImportError.unavailable }
-        let destination = FileManager.default.temporaryDirectory.appendingPathComponent("daydream-icon-\(UUID().uuidString).png")
-        try png.write(to: destination, options: .atomic)
-        image = output
-        exportURL = destination
-    }
-
-    private enum ImportError: LocalizedError {
-        case unavailable
-        var errorDescription: String? { "Choose an image that iOS can open." }
-    }
-}
-
-
 // MARK: - Keyboard customization
 
 private enum KeyboardStore {
@@ -432,7 +330,7 @@ struct KeyboardGuideView: View {
                             .pixelBody()
                         Text("Why Full Access? iOS only lets a keyboard read settings shared with its app when Full Access is on. Daydream Keyboard stays offline and does not send what you type anywhere, but Full Access is a broad iOS permission, so turn it on only if you're comfortable with that. Without it the keyboard uses its default look. The keyboard contains no networking code.")
                             .pixelBody(size: 12).opacity(0.8)
-                        Text("Tap 😀 on the live keyboard for the offline Unicode emoji picker (3,963 emoji and variants). Hold 🌐 for Apple's own Emoji keyboard, including Genmoji and stickers, or for Chinese, Simplified → Pinyin after adding those keyboards in iOS Settings. Apple's keyboards do not use Daydream's colors or fonts.")
+                        Text("Tap 中 for offline Simplified Chinese Pinyin. The Latin letters you type stay visible as marked text in the field until you choose a candidate (or press space for the first one). Tap EN without choosing to keep those raw Latin letters and return to English. Tap 😀 for emoji supported by this iOS version; hold an emoji tile and slide sideways for skin-tone or gender variations. Hold 🌐 for Apple's full Emoji/Genmoji or advanced Chinese keyboard.")
                             .pixelBody(size: 12).opacity(0.8)
                         Text("After changing settings or the photo, switch to another keyboard and back (tap the globe) to reload. Even with Allow Full Access on, a simulator build made with CODE_SIGNING_ALLOWED=NO may not share App Group entitlements, so the keyboard may not see these settings or the photo there. Test on a signed build, ideally on a real device.")
                             .pixelBody(size: 12).opacity(0.8)
@@ -443,7 +341,7 @@ struct KeyboardGuideView: View {
                             .font(.custom("PixelifySans-Regular", size: 16, relativeTo: .body))
                             .padding(10).background(Color.white)
                             .overlay(Rectangle().stroke(PixelStyle.ink, lineWidth: 3))
-                        Text("Try these:\n• Type English to see local word suggestions; tap a suggestion or use space for conservative autocorrect.\n• Hold a character key to see its key preview.\n• 😀 opens emoji categories; scroll for variants.\n• Hold 🌐 to switch to Apple's Emoji or Chinese keyboard.")
+                        Text("Try these:\n• Tap 中 and type nihao: the Latin letters appear in the field until you choose 你好. Tap EN to keep the Latin letters instead.\n• Tap › for more Pinyin choices; space chooses the first visible candidate.\n• Type party, dance or pensive for a local emoji match; swipe the suggestion row sideways for more word choices. Hold an emoji tile and slide left or right for variations. 🌐 switches to Apple's keyboards.")
                             .pixelBody(size: 13)
                         Text("Passwords, some number fields, and apps that disallow third-party keyboards use the system keyboard instead.")
                             .pixelBody(size: 12).opacity(0.75)
@@ -566,10 +464,10 @@ private struct KeyboardStyleSample: View {
 }
 
 private struct WeightedRow: Layout {
-    var spacing: CGFloat = 5
+    var spacing: CGFloat = 3
     struct Weight: LayoutValueKey { static let defaultValue: CGFloat = 1 }
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        CGSize(width: proposal.width ?? 300, height: proposal.height ?? 46)
+        CGSize(width: proposal.width ?? 300, height: proposal.height ?? 49)
     }
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let weights = subviews.map { $0[Weight.self] }
@@ -584,7 +482,7 @@ private struct WeightedRow: Layout {
     }
 }
 
-/// Mirrors the real keyboard's letters page (46pt rows, 8pt row gap, 5pt key gap, 8pt corners),
+/// Mirrors the real keyboard's letters page (49pt rows, 7pt row gap, 3pt key gap, 8pt corners),
 /// laid out at a 390pt design width and scaled down to fit.
 private struct KeyboardPreview: View {
     let background: Color, key: Color, ink: Color
@@ -606,8 +504,8 @@ private struct KeyboardPreview: View {
         return Color(red: kr + (ir - kr) * 0.14, green: kg + (ig - kg) * 0.14, blue: kb + (ib - kb) * 0.14)
     }
 
-    private var rowHeight: CGFloat { 46 * scale }
-    private var designHeight: CGFloat { 4 * rowHeight + 3 * 8 + 14 }
+    private var rowHeight: CGFloat { 49 * scale }
+    private var designHeight: CGFloat { 4 * rowHeight + 3 * 7 + 14 }
 
     private func keyCap(_ t: String, _ w: CGFloat = 1, special isSpecial: Bool = false) -> some View {
         Text(t).font(f(t.count > 1 ? 15 : 22)).foregroundStyle(ink)
@@ -623,7 +521,7 @@ private struct KeyboardPreview: View {
     }
 
     private var keys: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 7) {
             row { ForEach(Array("QWERTYUIOP"), id: \.self) { keyCap(String($0).lowercased()) } }
             row {
                 Color.clear.layoutValue(key: WeightedRow.Weight.self, value: 0.5)
@@ -637,9 +535,10 @@ private struct KeyboardPreview: View {
             }
             row {
                 keyCap("123", 1.3, special: true)
+                keyCap("中", 0.95, special: true)
                 keyCap("😀", 1, special: true)
                 keyCap("🌐", 1, special: true)
-                keyCap("space", 4)
+                keyCap("space", 3.2)
                 keyCap(".", 1)
                 keyCap("return", 1.7, special: true)
             }

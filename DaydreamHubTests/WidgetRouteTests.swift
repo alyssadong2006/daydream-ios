@@ -10,6 +10,10 @@ final class WidgetRouteTests: XCTestCase {
         }
     }
 
+    func testOldAppearanceShortcutOpensWidgetStudioInsteadOfRemovedIcons() {
+        XCTAssertEqual(HubRoute(rawValue: "appearance"), .widgetStudio)
+    }
+
     func testUnknownShortcutIsIgnored() {
         XCTAssertNil(HubRoute(rawValue: "settings"))
     }

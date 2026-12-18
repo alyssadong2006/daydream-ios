@@ -3,7 +3,7 @@ import UIKit
 
 /// Local-only word suggestions using UITextChecker. No networking, logging or storage.
 enum KeyboardSuggestions {
-    static let maxCandidates = 3
+    static let maxCandidates = 8
     static let minCorrectionLength = 3
 
     /// The trailing word fragment being typed, or nil if the context ends in a non-word character.

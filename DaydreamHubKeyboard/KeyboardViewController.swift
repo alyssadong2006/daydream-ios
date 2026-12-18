@@ -208,10 +208,11 @@ private final class BackdropView: UIView {
 }
 
 private enum KeyAction {
-    case char(String), shift, delete, space, enter, globe, mode(Page)
+    case char(String), shift, delete, space, enter, globe, language, mode(Page)
 }
 
 private enum Page { case letters, numbers, symbols, emoji }
+private enum KeyboardLanguage { case english, chinese }
 
 private final class KeyButton: UIButton {
     var action: KeyAction = .space
@@ -230,6 +231,7 @@ private final class KeyButton: UIButton {
 
 private final class EmojiCell: UICollectionViewCell {
     let symbol = UILabel()
+    let variantBadge = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -239,39 +241,68 @@ private final class EmojiCell: UICollectionViewCell {
         symbol.adjustsFontSizeToFitWidth = true
         symbol.minimumScaleFactor = 0.6
         contentView.addSubview(symbol)
+        variantBadge.translatesAutoresizingMaskIntoConstraints = false
+        variantBadge.text = "◢"
+        variantBadge.font = .systemFont(ofSize: 9)
+        variantBadge.textAlignment = .right
+        variantBadge.isAccessibilityElement = false
+        contentView.addSubview(variantBadge)
         NSLayoutConstraint.activate([
             symbol.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             symbol.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             symbol.topAnchor.constraint(equalTo: contentView.topAnchor),
-            symbol.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+            symbol.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            variantBadge.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -1),
+            variantBadge.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -1)
         ])
     }
 
     required init?(coder: NSCoder) { fatalError("Use programmatic emoji cells") }
 }
 
-final class KeyboardViewController: UIInputViewController, UICollectionViewDataSource, UICollectionViewDelegate {
+final class KeyboardViewController: UIInputViewController, UICollectionViewDataSource, UICollectionViewDelegate, UIGestureRecognizerDelegate {
     private enum ShiftState { case off, on, caps }
 
     private var config = KeyboardConfig.basic
     private var page: Page = .letters
+    private var language: KeyboardLanguage = .english
+    private var pinyinBuffer = ""
+    private var composingDocumentID: UUID?
+    private var pinyinReady = false
+    private var chineseCandidates: [String] = []
+    private var chineseCandidateOffset = 0
     private var shiftState: ShiftState = .off
     private var lastShiftTap = Date.distantPast
 
     private let backdrop = BackdropView()
     private let content = UIStackView()
     private let statusLabel = UILabel()
+    private var themeWarning: String?
+    private let suggestionScroller = UIScrollView()
     private let suggestionBar = UIStackView()
     private var suggestionButtons: [UIButton] = []
+    private var suggestionWidths: [NSLayoutConstraint] = []
     private var suggestionTimer: Timer?
     private let suggestionQueue = DispatchQueue(label: "Daydream.keyboard.suggestions", qos: .userInitiated)
     private var suggestionWork: DispatchWorkItem?
     private var suggestionGeneration = 0
     private var displayedSuggestionWord: String?
+    private var displayedEmoji: EmojiCatalog.Entry?
+    private var displayedEmojiTag: Int?
     private var cachedCorrection: (word: String, replacement: String)?
     private var suggestionTopConstraint: NSLayoutConstraint?
     private var emojiGrid: UICollectionView?
-    private var emojiEntries: [EmojiCatalog.Entry] = []
+    private var emojiGroups: [EmojiCatalog.Group] = []
+    private var variantStrip: UIScrollView?
+    private var variantLabels: [UILabel] = []
+    private var variantOptions: [EmojiCatalog.Entry] = []
+    private var activeVariantGroup: EmojiCatalog.Group?
+    private var variantSelection = 0
+    private var variantDefaultIndex = 0
+    private var variantPressX: CGFloat = 0
+    private var variantEdgeOffset = 0
+    private var variantEdgeDirection = 0
+    private var variantEdgeTimer: Timer?
     private var selectedEmojiCategory: String?
     private var categoryButtons: [UIButton] = []
     private var heightConstraint: NSLayoutConstraint?
@@ -293,7 +324,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
         content.axis = .vertical
-        content.spacing = 8
+        content.spacing = 7
         content.distribution = .fillEqually
         content.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(content)
@@ -304,11 +335,16 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         statusLabel.minimumScaleFactor = 0.8
         statusLabel.isHidden = true
         view.addSubview(statusLabel)
+        suggestionScroller.translatesAutoresizingMaskIntoConstraints = false
+        suggestionScroller.showsHorizontalScrollIndicator = false
+        suggestionScroller.alwaysBounceHorizontal = false
+        suggestionScroller.decelerationRate = .fast
+        suggestionScroller.clipsToBounds = true
         suggestionBar.axis = .horizontal
-        suggestionBar.distribution = .fillEqually
-        suggestionBar.spacing = 3
+        suggestionBar.distribution = .fill
+        suggestionBar.spacing = 4
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
-        for index in 0..<3 {
+        for index in 0..<10 {
             let button = UIButton(type: .custom)
             button.tag = index
             button.titleLabel?.font = .systemFont(ofSize: 14, weight: .medium)
@@ -319,8 +355,13 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             button.isHidden = true
             suggestionButtons.append(button)
             suggestionBar.addArrangedSubview(button)
+            let width = button.widthAnchor.constraint(equalToConstant: 92)
+            width.priority = .defaultHigh // hidden stack items must collapse to zero
+            width.isActive = true
+            suggestionWidths.append(width)
         }
-        view.addSubview(suggestionBar)
+        suggestionScroller.addSubview(suggestionBar)
+        view.addSubview(suggestionScroller)
         keyPopup.backgroundColor = config.key
         keyPopup.layer.cornerRadius = 10
         keyPopup.layer.borderWidth = 1.5
@@ -339,9 +380,9 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         let guide = view.layoutMarginsGuide
         let topConstraint = content.topAnchor.constraint(equalTo: guide.topAnchor)
         contentTopConstraint = topConstraint
-        let suggestionTop = suggestionBar.topAnchor.constraint(equalTo: guide.topAnchor)
+        let suggestionTop = suggestionScroller.topAnchor.constraint(equalTo: guide.topAnchor)
         suggestionTopConstraint = suggestionTop
-        view.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 4, bottom: 6, trailing: 4)
+        view.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 8, leading: 2, bottom: 6, trailing: 2)
         let h = view.heightAnchor.constraint(equalToConstant: Self.height(for: 1))
         h.priority = UILayoutPriority(999)
         heightConstraint = h
@@ -357,17 +398,27 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             statusLabel.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -4),
             statusLabel.heightAnchor.constraint(equalToConstant: 19),
             suggestionTop,
-            suggestionBar.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
-            suggestionBar.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
-            suggestionBar.heightAnchor.constraint(equalToConstant: 27),
+            suggestionScroller.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+            suggestionScroller.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+            suggestionScroller.heightAnchor.constraint(equalToConstant: 27),
+            suggestionBar.leadingAnchor.constraint(equalTo: suggestionScroller.contentLayoutGuide.leadingAnchor),
+            suggestionBar.trailingAnchor.constraint(equalTo: suggestionScroller.contentLayoutGuide.trailingAnchor),
+            suggestionBar.topAnchor.constraint(equalTo: suggestionScroller.contentLayoutGuide.topAnchor),
+            suggestionBar.bottomAnchor.constraint(equalTo: suggestionScroller.contentLayoutGuide.bottomAnchor),
+            suggestionBar.heightAnchor.constraint(equalTo: suggestionScroller.frameLayoutGuide.heightAnchor),
             content.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
             content.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
             h
         ])
         applyConfig()
         rebuild()
-        DispatchQueue.global(qos: .utility).async {
-            _ = EmojiCatalog.categories // parse the bundled catalog before the emoji page opens
+        DispatchQueue.global(qos: .utility).async { _ = EmojiCatalog.categories }
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            _ = PinyinInput.isAvailable // never parse the 1.3 MB dictionary on a key press
+            DispatchQueue.main.async { [weak self] in
+                self?.pinyinReady = true
+                if self?.language == .chinese { self?.scheduleSuggestions() }
+            }
         }
     }
 
@@ -386,6 +437,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        primaryLanguage = language == .chinese ? "zh-Hans-CN" : "en-US"
         loadConfig()
         NotificationCenter.default.removeObserver(self, name: UserDefaults.didChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(settingsChanged),
@@ -406,6 +458,8 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         NSObject.cancelPreviousPerformRequests(withTarget: self)
         stopRepeat()
         hideKeyPopup()
+        hideVariantStrip()
+        finishPinyinAsRaw()
         suggestionTimer?.invalidate(); suggestionTimer = nil
         suggestionWork?.cancel(); suggestionWork = nil
         suggestionGeneration += 1
@@ -414,10 +468,15 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        if !pinyinBuffer.isEmpty,
+           textDocumentProxy.documentIdentifier != composingDocumentID {
+            clearChineseComposition() // the host switched to a different field
+            updateStatus()
+        }
         scheduleSuggestions()
     }
 
-    private static func height(for size: CGFloat) -> CGFloat { 4 * 46 * size + 3 * 8 + 14 }
+    private static func height(for size: CGFloat) -> CGFloat { 4 * 49 * size + 3 * 7 + 14 }
 
     // MARK: config
 
@@ -438,12 +497,9 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             new = .basic
             note = "Theme sharing unavailable — check App Group signing"
         }
-        statusLabel.text = note
-        statusLabel.textColor = new.ink
-        statusLabel.isHidden = note == nil
-        statusInset = note == nil ? 0 : 23
+        themeWarning = note
         applyConfig(new)
-        updateInsets()
+        updateStatus()
         scheduleSuggestions()
     }
 
@@ -466,9 +522,19 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         if new != nil, isViewLoaded, !Self.same(old, config) { rebuild() }
     }
 
+    private func updateStatus() {
+        let pinyinLabel = language == .chinese && page == .letters
+            ? (pinyinBuffer.isEmpty ? "中文拼音" : "拼音: \(pinyinBuffer)") : nil
+        statusLabel.text = themeWarning ?? pinyinLabel
+        statusLabel.textColor = config.ink
+        statusLabel.isHidden = statusLabel.text == nil
+        statusInset = statusLabel.isHidden ? 0 : 23
+        updateInsets()
+    }
+
     private func updateInsets() {
         let suggestionInset: CGFloat = page == .letters ? 32 : 0
-        suggestionBar.isHidden = page != .letters
+        suggestionScroller.isHidden = page != .letters
         suggestionTopConstraint?.constant = statusInset
         contentTopConstraint?.constant = statusInset + suggestionInset
         heightConstraint?.constant = Self.height(for: config.keySize) + statusInset + suggestionInset
@@ -515,9 +581,10 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     private func rebuild() {
         stopRepeat()
         hideKeyPopup()
+        hideVariantStrip()
         emojiGrid = nil
         content.distribution = page == .emoji ? .fill : .fillEqually
-        updateInsets()
+        updateStatus()
         content.arrangedSubviews.forEach { content.removeArrangedSubview($0); $0.removeFromSuperview() }
         letterKeys = []
         activeKeys = []
@@ -527,8 +594,10 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             addRow(chars: Array("qwertyuiop").map(String.init), collectLetters: true)
             addRow(chars: Array("asdfghjkl").map(String.init), inset: true, collectLetters: true)
             let r3 = makeRow()
-            let shift = makeKey("⇧", .shift, special: true)
-            shiftKey = shift
+            let shift = language == .english
+                ? makeKey("⇧", .shift, special: true)
+                : makeKey("英", .language, special: true)
+            shiftKey = language == .english ? shift : nil
             var items: [(UIView, CGFloat)] = [(shift, 1.4)]
             for c in "zxcvbnm" { let k = makeKey(String(c), .char(String(c))); letterKeys.append(k); items.append((k, 1)) }
             items.append((makeKey("⌫", .delete, special: true), 1.4))
@@ -543,7 +612,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             addRow(chars: ["_", "\\", "|", "~", "<", ">", "€", "£", "¥", "•"])
             addPunctRow(toggle: ("123", .numbers), chars: [".", ",", "?", "!", "'"])
         case .emoji:
-            emojiEntries = EmojiCatalog.entries(in: selectedEmojiCategory)
+            emojiGroups = EmojiCatalog.groups(in: selectedEmojiCategory)
             let categories = makeEmojiCategoryBar()
             categories.heightAnchor.constraint(equalToConstant: 32).isActive = true
             content.addArrangedSubview(categories)
@@ -556,9 +625,13 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             grid.dataSource = self
             grid.delegate = self
             grid.register(EmojiCell.self, forCellWithReuseIdentifier: "Emoji")
+            let hold = UILongPressGestureRecognizer(target: self, action: #selector(holdEmoji(_:)))
+            hold.minimumPressDuration = 0.35
+            hold.delegate = self
+            grid.addGestureRecognizer(hold)
             grid.showsVerticalScrollIndicator = true
             grid.keyboardDismissMode = .none
-            if emojiEntries.isEmpty {
+            if emojiGroups.isEmpty {
                 let label = UILabel()
                 label.text = "Emoji catalog unavailable — reinstall Daydream"
                 label.textAlignment = .center
@@ -574,7 +647,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             items.append((makeKey("space", .space), 3.5))
             items.append((makeKey("⌫", .delete, special: true), 1.4))
             layout(row, items)
-            row.heightAnchor.constraint(equalToConstant: 44 * config.keySize).isActive = true
+            row.heightAnchor.constraint(equalToConstant: 48 * config.keySize).isActive = true
             content.addArrangedSubview(row)
             return
         }
@@ -640,30 +713,33 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     }
 
     @objc private func selectEmojiCategory(_ button: UIButton) {
+        hideVariantStrip()
         selectedEmojiCategory = button.tag == 0 ? nil : EmojiCatalog.categories[button.tag - 1]
-        emojiEntries = EmojiCatalog.entries(in: selectedEmojiCategory)
+        emojiGroups = EmojiCatalog.groups(in: selectedEmojiCategory)
         updateCategorySelection()
         emojiGrid?.reloadData()
         emojiGrid?.setContentOffset(.zero, animated: false)
     }
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        emojiEntries.count
+        emojiGroups.count
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "Emoji", for: indexPath) as! EmojiCell
-        let entry = emojiEntries[indexPath.item]
-        cell.symbol.text = entry.emoji
+        let group = emojiGroups[indexPath.item]
+        cell.symbol.text = group.base.emoji
+        cell.variantBadge.isHidden = group.variants.isEmpty
+        cell.variantBadge.textColor = config.ink.withAlphaComponent(0.65)
         cell.isAccessibilityElement = true
-        cell.accessibilityLabel = entry.name
+        cell.accessibilityLabel = group.base.name + (group.variants.count > 1 ? ", hold for variations" : "")
         cell.accessibilityTraits = .keyboardKey
         return cell
     }
 
     func collectionView(_ collectionView: UICollectionView, didHighlightItemAt indexPath: IndexPath) {
-        guard indexPath.item < emojiEntries.count, let cell = collectionView.cellForItem(at: indexPath) else { return }
-        showKeyPopup(emojiEntries[indexPath.item].emoji, above: cell)
+        guard indexPath.item < emojiGroups.count, let cell = collectionView.cellForItem(at: indexPath) else { return }
+        showKeyPopup(emojiGroups[indexPath.item].base.emoji, above: cell)
     }
 
     func collectionView(_ collectionView: UICollectionView, didUnhighlightItemAt indexPath: IndexPath) {
@@ -671,16 +747,141 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        guard indexPath.item < emojiEntries.count else { return }
+        guard indexPath.item < emojiGroups.count else { return }
         hideKeyPopup()
-        textDocumentProxy.insertText(emojiEntries[indexPath.item].emoji)
+        textDocumentProxy.insertText(emojiGroups[indexPath.item].base.emoji)
         collectionView.deselectItem(at: indexPath, animated: false)
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let grid = emojiGrid,
+              let index = grid.indexPathForItem(at: gestureRecognizer.location(in: grid)),
+              index.item < emojiGroups.count else { return false }
+        return !emojiGroups[index.item].variants.isEmpty
+    }
+
+    @objc private func holdEmoji(_ hold: UILongPressGestureRecognizer) {
+        guard let grid = emojiGrid else { return }
+        switch hold.state {
+        case .began:
+            let point = hold.location(in: grid)
+            guard let index = grid.indexPathForItem(at: point),
+                  index.item < emojiGroups.count,
+                  let cell = grid.cellForItem(at: index) else { return }
+            hideKeyPopup()
+            variantPressX = hold.location(in: view).x
+            showVariantStrip(for: emojiGroups[index.item], above: cell)
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        case .changed:
+            selectVariant(at: hold.location(in: view))
+        case .ended:
+            if activeVariantGroup != nil, variantSelection < variantOptions.count {
+                textDocumentProxy.insertText(variantOptions[variantSelection].emoji)
+            }
+            hideVariantStrip()
+        case .cancelled, .failed:
+            hideVariantStrip()
+        default: break
+        }
+    }
+
+    /// A horizontal picker within the extension's bounds; the gesture stays on the
+    /// original key so dragging left/right works without lifting the finger.
+    private func showVariantStrip(for group: EmojiCatalog.Group, above cell: UICollectionViewCell) {
+        hideVariantStrip()
+        var options = group.all
+        // Center the default so sliding either left or right reaches variations.
+        let defaultIndex = min(4, options.count / 2)
+        options.insert(options.removeFirst(), at: defaultIndex)
+        let cellFrame = cell.convert(cell.bounds, to: view)
+        let width = min(view.bounds.width - 8, CGFloat(options.count) * 46)
+        guard width > 0 else { return }
+        let x = max(4, min(cellFrame.midX - width / 2, view.bounds.width - width - 4))
+        let strip = UIScrollView(frame: CGRect(x: x, y: max(0, cellFrame.minY - 53), width: width, height: 50))
+        strip.contentSize = CGSize(width: CGFloat(options.count) * 46, height: 50)
+        strip.backgroundColor = config.key
+        strip.layer.cornerRadius = 9
+        strip.layer.borderWidth = 1
+        strip.layer.borderColor = config.ink.withAlphaComponent(0.35).cgColor
+        strip.layer.shadowColor = UIColor.black.cgColor
+        strip.layer.shadowOpacity = 0.2
+        strip.layer.shadowRadius = 5
+        strip.layer.shadowOffset = CGSize(width: 0, height: 3)
+        strip.clipsToBounds = true
+        strip.isUserInteractionEnabled = false // the grid's long-press recognizer owns this gesture
+        for (i, option) in options.enumerated() {
+            let label = UILabel(frame: CGRect(x: CGFloat(i) * 46 + 2, y: 3, width: 42, height: 44))
+            label.text = option.emoji
+            label.font = .systemFont(ofSize: 27)
+            label.textAlignment = .center
+            label.layer.cornerRadius = 7
+            label.clipsToBounds = true
+            strip.addSubview(label)
+            variantLabels.append(label)
+        }
+        activeVariantGroup = group
+        variantOptions = options
+        variantSelection = defaultIndex
+        variantDefaultIndex = defaultIndex
+        variantEdgeOffset = 0
+        variantStrip = strip
+        view.addSubview(strip)
+        let maxOffset = max(0, strip.contentSize.width - strip.bounds.width)
+        strip.contentOffset.x = min(maxOffset, max(0, CGFloat(defaultIndex) * 46 + 23 - strip.bounds.midX))
+        updateVariantHighlight()
+    }
+
+    private func selectVariant(at point: CGPoint) {
+        guard variantStrip != nil, !variantOptions.isEmpty else { return }
+        let movement = Int((point.x - variantPressX) / 40)
+        let direction = abs(point.x - variantPressX) < 28 ? 0 :
+            (point.x >= view.bounds.maxX - 22 ? 1 : (point.x <= 22 ? -1 : 0))
+        if direction != variantEdgeDirection {
+            variantEdgeTimer?.invalidate()
+            variantEdgeDirection = direction
+            if direction != 0 {
+                variantEdgeTimer = Timer.scheduledTimer(withTimeInterval: 0.13, repeats: true) { [weak self] _ in
+                    guard let self, self.variantStrip != nil else { return }
+                    self.variantEdgeOffset += direction
+                    self.highlightVariant(self.variantDefaultIndex + movement + self.variantEdgeOffset)
+                }
+            }
+        }
+        highlightVariant(variantDefaultIndex + movement + variantEdgeOffset)
+    }
+
+    private func highlightVariant(_ index: Int) {
+        guard let strip = variantStrip, !variantOptions.isEmpty else { return }
+        variantSelection = min(variantOptions.count - 1, max(0, index))
+        // Scroll to expose combinations beyond the first few visible options.
+        strip.scrollRectToVisible(variantLabels[variantSelection].frame.insetBy(dx: -4, dy: 0), animated: false)
+        updateVariantHighlight()
+    }
+
+    private func updateVariantHighlight() {
+        for (i, label) in variantLabels.enumerated() {
+            label.backgroundColor = i == variantSelection ? config.special : .clear
+            label.accessibilityLabel = variantOptions[i].name
+        }
+    }
+
+    private func hideVariantStrip() {
+        variantEdgeTimer?.invalidate()
+        variantEdgeTimer = nil
+        variantEdgeDirection = 0
+        variantEdgeOffset = 0
+        variantStrip?.removeFromSuperview()
+        variantStrip = nil
+        activeVariantGroup = nil
+        variantOptions.removeAll()
+        variantLabels.removeAll()
+        variantSelection = 0
     }
 
     private func makeRow() -> UIStackView {
         let r = UIStackView()
         r.axis = .horizontal
-        r.spacing = 5
+        r.spacing = 3
         r.distribution = .fill
         r.alignment = .fill
         return r
@@ -725,11 +926,13 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         var items: [(UIView, CGFloat)] = []
         let modeTitle = page == .letters ? "123" : "ABC"
         items.append((makeKey(modeTitle, .mode(page == .letters ? .numbers : .letters), special: true), 1.3))
+        items.append((makeKey(language == .english ? "中" : "EN", .language, special: true), 0.95))
         items.append((makeKey("😀", .mode(.emoji), special: true), 1))
         if needsInputModeSwitchKey { items.append((makeKey("🌐", .globe, special: true), 1)) }
-        items.append((makeKey("space", .space), 4))
+        items.append((makeKey("space", .space), 3.2))
         if page == .letters {
-            items.append((makeKey(".", .char(".")), 1))
+            let stop = language == .chinese ? "。" : "."
+            items.append((makeKey(stop, .char(stop)), 1))
         }
         items.append((makeKey("return", .enter, special: true), 1.7))
         layout(row, items)
@@ -762,7 +965,7 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             b.layer.shadowRadius = 0.5
         }
         b.isAccessibilityElement = true
-        b.accessibilityLabel = Self.accessibilityName(title, action)
+        b.accessibilityLabel = accessibilityName(title, action)
         b.accessibilityTraits = .keyboardKey
         if case .delete = action {
             b.addTarget(self, action: #selector(deleteDown), for: .touchDown)
@@ -780,13 +983,14 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         return b
     }
 
-    private static func accessibilityName(_ title: String, _ action: KeyAction) -> String {
+    private func accessibilityName(_ title: String, _ action: KeyAction) -> String {
         switch action {
         case .shift: return "Shift"
         case .delete: return "Delete"
         case .space: return "Space"
         case .enter: return "Return"
         case .globe: return "Next keyboard"
+        case .language: return "Switch to \(language == .english ? "Simplified Chinese Pinyin" : "English")"
         case .mode(let p):
             switch p {
             case .letters: return "Letters"
@@ -869,8 +1073,21 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     @objc private func tap(_ s: KeyButton) {
         switch s.action {
         case .char(let c):
-            textDocumentProxy.insertText(c)
-            if page == .letters, shiftState == .on { shiftState = .off; updateLetterTitles() }
+            if language == .chinese && page == .letters {
+                if c.unicodeScalars.allSatisfy({ $0.isASCII && CharacterSet.letters.contains($0) }) {
+                    if pinyinBuffer.isEmpty { composingDocumentID = textDocumentProxy.documentIdentifier }
+                    pinyinBuffer += c.lowercased()
+                    textDocumentProxy.setMarkedText(pinyinBuffer,
+                        selectedRange: NSRange(location: (pinyinBuffer as NSString).length, length: 0))
+                } else {
+                    commitPinyin()
+                    textDocumentProxy.insertText(c)
+                }
+                updateStatus()
+            } else {
+                textDocumentProxy.insertText(c)
+                if page == .letters, shiftState == .on { shiftState = .off; updateLetterTitles() }
+            }
             scheduleSuggestions()
         case .shift:
             let now = Date()
@@ -879,25 +1096,87 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
             lastShiftTap = now
             updateLetterTitles()
         case .space:
-            applyAutocorrectionIfNeeded()
-            textDocumentProxy.insertText(" ")
+            if language == .chinese && page == .letters {
+                if pinyinBuffer.isEmpty { textDocumentProxy.insertText(" ") }
+                else { commitPinyin() }
+                updateStatus()
+            } else {
+                applyAutocorrectionIfNeeded()
+                textDocumentProxy.insertText(" ")
+            }
             scheduleSuggestions()
-        case .enter: textDocumentProxy.insertText("\n"); scheduleSuggestions()
-        case .delete: textDocumentProxy.deleteBackward(); scheduleSuggestions()
-        case .mode(let p): page = p; rebuild(); scheduleSuggestions()
+        case .enter:
+            finishPinyinAsRaw()
+            textDocumentProxy.insertText("\n")
+            scheduleSuggestions()
+        case .delete: deleteOnce()
+        case .mode(let p):
+            if p != .letters { finishPinyinAsRaw() }
+            page = p; rebuild(); scheduleSuggestions()
+        case .language:
+            finishPinyinAsRaw()
+            language = language == .english ? .chinese : .english
+            primaryLanguage = language == .chinese ? "zh-Hans-CN" : "en-US"
+            shiftState = .off
+            page = .letters
+            rebuild(); scheduleSuggestions()
         case .globe: break
         }
     }
 
-    @objc private func deleteDown() {
-        textDocumentProxy.deleteBackward()
+    private func commitPinyin() {
+        guard !pinyinBuffer.isEmpty else { return }
+        guard composingDocumentID == textDocumentProxy.documentIdentifier else {
+            clearChineseComposition(); updateStatus(); return
+        }
+        let chosen = chineseCandidates.indices.contains(chineseCandidateOffset)
+            ? chineseCandidates[chineseCandidateOffset] : pinyinBuffer
+        textDocumentProxy.setMarkedText(chosen,
+            selectedRange: NSRange(location: (chosen as NSString).length, length: 0))
+        textDocumentProxy.unmarkText()
+        clearChineseComposition()
+        updateStatus()
+    }
+
+    private func finishPinyinAsRaw() {
+        guard !pinyinBuffer.isEmpty else { return }
+        if composingDocumentID == textDocumentProxy.documentIdentifier {
+            textDocumentProxy.unmarkText() // leave the user's Latin letters untouched
+        }
+        clearChineseComposition()
+        updateStatus()
+    }
+
+    private func clearChineseComposition() {
+        pinyinBuffer = ""
+        composingDocumentID = nil
+        chineseCandidates = []
+        chineseCandidateOffset = 0
+    }
+
+    private func deleteOnce() {
+        if language == .chinese && page == .letters && !pinyinBuffer.isEmpty {
+            guard composingDocumentID == textDocumentProxy.documentIdentifier else {
+                clearChineseComposition(); updateStatus(); scheduleSuggestions(); return
+            }
+            pinyinBuffer.removeLast()
+            textDocumentProxy.setMarkedText(pinyinBuffer,
+                selectedRange: NSRange(location: (pinyinBuffer as NSString).length, length: 0))
+            if pinyinBuffer.isEmpty { textDocumentProxy.unmarkText(); clearChineseComposition() }
+            updateStatus()
+        } else {
+            textDocumentProxy.deleteBackward()
+        }
         scheduleSuggestions()
+    }
+
+    @objc private func deleteDown() {
+        deleteOnce()
         stopRepeat()
         repeatDelay = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
             guard let self else { return }
             self.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { [weak self] _ in
-                self?.textDocumentProxy.deleteBackward()
-                self?.scheduleSuggestions()
+                self?.deleteOnce()
             }
         }
     }
@@ -915,7 +1194,14 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         suggestionGeneration += 1
         cachedCorrection = nil
         displayedSuggestionWord = nil
+        displayedEmoji = nil
+        displayedEmojiTag = nil
+        suggestionScroller.setContentOffset(.zero, animated: false)
         guard page == .letters else { return }
+        if language == .chinese {
+            refreshPinyinCandidates()
+            return
+        }
         let generation = suggestionGeneration
         suggestionTimer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: false) { [weak self] _ in
             self?.refreshSuggestions(generation: generation)
@@ -934,22 +1220,27 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         let work = DispatchWorkItem { [weak self] in
             let candidates = KeyboardSuggestions.candidates(for: word, language: "en_US")
             let correction = KeyboardSuggestions.correction(for: word, language: "en_US")
+            let emoji = EmojiSuggestions.forText(context, limit: 1).first
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.page == .letters, self.suggestionGeneration == generation,
                       self.textDocumentProxy.documentContextBeforeInput == context else { return }
                 self.cachedCorrection = correction.map { (word: word, replacement: $0) }
                 self.displayedSuggestionWord = word
+                self.displayedEmoji = emoji
                 var choices = [word]
                 for candidate in candidates where !choices.contains(where: { $0.caseInsensitiveCompare(candidate) == .orderedSame }) {
                     choices.append(candidate)
-                    if choices.count == self.suggestionButtons.count { break }
+                    if choices.count == 9 { break }
                 }
+                let emojiIndex = emoji.map { _ in min(3, choices.count) }
+                if let emoji, let emojiIndex { choices.insert(emoji.emoji, at: emojiIndex) }
+                self.displayedEmojiTag = emojiIndex
                 for (index, button) in self.suggestionButtons.enumerated() {
                     let value = index < choices.count ? choices[index] : nil
-                    button.isHidden = value == nil
-                    button.isEnabled = value != nil
-                    button.setTitle(value, for: .normal)
-                    button.accessibilityLabel = value.map { "Use suggestion \($0)" }
+                    let isEmoji = index == emojiIndex
+                    self.setSuggestionButton(button, title: value, enabled: true,
+                        label: isEmoji ? emoji.map { "Replace word with emoji \($0.name)" }
+                            : value.map { "Use suggestion \($0)" }, isEmoji: isEmoji)
                 }
             }
         }
@@ -957,14 +1248,65 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
         suggestionQueue.async(execute: work)
     }
 
+    private func refreshPinyinCandidates() {
+        guard language == .chinese, page == .letters else { return }
+        guard pinyinReady else {
+            for (index, button) in suggestionButtons.enumerated() {
+                setSuggestionButton(button, title: index == 0 ? "Loading Chinese dictionary…" : nil,
+                                    enabled: false, fullWidth: index == 0)
+            }
+            return
+        }
+        chineseCandidates = PinyinInput.candidates(for: pinyinBuffer, limit: 12)
+        chineseCandidateOffset = 0
+        renderPinyinCandidates()
+    }
+
+    private func renderPinyinCandidates() {
+        let unavailable = !PinyinInput.isAvailable
+        suggestionScroller.setContentOffset(.zero, animated: false)
+        for (index, button) in suggestionButtons.enumerated() {
+            if pinyinBuffer.isEmpty || chineseCandidates.isEmpty {
+                let message = unavailable ? "Pinyin unavailable — reinstall" :
+                    (pinyinBuffer.isEmpty ? "中文拼音 · Type pinyin" : "No match · space keeps pinyin")
+                setSuggestionButton(button, title: index == 0 ? message : nil, enabled: false,
+                                    fullWidth: index == 0)
+            } else if index == 3 {
+                let more = chineseCandidates.count > 3
+                setSuggestionButton(button, title: more ? "›" : nil, enabled: more,
+                                    label: "More Chinese candidates")
+            } else if index > 3 {
+                setSuggestionButton(button, title: nil, enabled: false)
+            } else {
+                let candidateIndex = chineseCandidateOffset + index
+                let candidate = candidateIndex < chineseCandidates.count ? chineseCandidates[candidateIndex] : nil
+                setSuggestionButton(button, title: candidate, enabled: true,
+                                    label: candidate.map { "Use Chinese candidate \($0)" })
+            }
+        }
+    }
+
     private func showSuggestionPlaceholder() {
         displayedSuggestionWord = nil
+        displayedEmoji = nil
+        displayedEmojiTag = nil
         cachedCorrection = nil
+        suggestionScroller.setContentOffset(.zero, animated: false)
         for (index, button) in suggestionButtons.enumerated() {
-            button.isHidden = index != 0
-            button.isEnabled = false
-            button.setTitle(index == 0 ? "Type for suggestions" : nil, for: .normal)
+            setSuggestionButton(button, title: index == 0 ? "Type for suggestions" : nil,
+                                enabled: false, fullWidth: index == 0)
         }
+    }
+
+    private func setSuggestionButton(_ button: UIButton, title: String?, enabled: Bool,
+                                     label: String? = nil, isEmoji: Bool = false, fullWidth: Bool = false) {
+        button.isHidden = title == nil
+        button.isEnabled = title != nil && enabled
+        button.setTitle(title, for: .normal)
+        button.accessibilityLabel = label ?? title
+        button.titleLabel?.font = isEmoji ? .systemFont(ofSize: 23) : .systemFont(ofSize: 14, weight: .medium)
+        suggestionWidths[button.tag].constant = fullWidth ? max(170, view.bounds.width - 4)
+            : (isEmoji ? 56 : min(160, max(76, CGFloat(title?.count ?? 0) * 9 + 24)))
     }
 
     private var canCorrectText: Bool {
@@ -998,17 +1340,45 @@ final class KeyboardViewController: UIInputViewController, UICollectionViewDataS
     }
 
     @objc private func chooseSuggestion(_ button: UIButton) {
-        guard let suggestion = button.title(for: .normal), button.isEnabled,
-              let context = textDocumentProxy.documentContextBeforeInput,
+        guard button.isEnabled else { return }
+        if language == .chinese && page == .letters {
+            guard !pinyinBuffer.isEmpty else { return }
+            if button.tag == 3 {
+                chineseCandidateOffset = chineseCandidateOffset + 3 >= chineseCandidates.count
+                    ? 0 : chineseCandidateOffset + 3
+                renderPinyinCandidates()
+                return
+            }
+            let chosenIndex = chineseCandidateOffset + button.tag
+            guard chosenIndex < chineseCandidates.count else { return }
+            guard composingDocumentID == textDocumentProxy.documentIdentifier else {
+                clearChineseComposition(); updateStatus(); scheduleSuggestions(); return
+            }
+            let chosen = chineseCandidates[chosenIndex]
+            textDocumentProxy.setMarkedText(chosen,
+                selectedRange: NSRange(location: (chosen as NSString).length, length: 0))
+            textDocumentProxy.unmarkText()
+            clearChineseComposition()
+            updateStatus()
+            scheduleSuggestions()
+            return
+        }
+        guard let context = textDocumentProxy.documentContextBeforeInput,
               let word = KeyboardSuggestions.currentWord(in: context),
               word == displayedSuggestionWord else { return }
-        replaceCurrentWord(word, with: suggestion)
+        if button.tag == displayedEmojiTag {
+            guard let emoji = displayedEmoji else { return }
+            replaceCurrentWord(word, with: emoji.emoji)
+        } else {
+            guard let suggestion = button.title(for: .normal) else { return }
+            replaceCurrentWord(word, with: suggestion)
+        }
         textDocumentProxy.insertText(" ")
         scheduleSuggestions()
     }
 
     private func updateLetterTitles() {
-        let upper = shiftState != .off
+        let upper = language == .english && shiftState != .off
         for k in letterKeys {
             if case .char(let c) = k.action {
                 let base = c.lowercased()

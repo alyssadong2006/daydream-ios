@@ -6,6 +6,7 @@ struct PhotoCleanupView: View {
     @StateObject private var model = PhotoCleanupModel()
     @State private var showReview = false
     @State private var showStartDate = false
+    @State private var showPhotoGallery = false
     @State private var selectedStartDate = Date()
 
     var body: some View {
@@ -33,6 +34,11 @@ struct PhotoCleanupView: View {
         }
         .sheet(isPresented: $showReview) {
             NavigationStack { PhotoReviewView(model: model) }
+        }
+        .sheet(isPresented: $showPhotoGallery) {
+            NavigationStack {
+                PhotoStartGalleryView { asset in _ = model.setStartAsset(asset) }
+            }
         }
         .sheet(isPresented: $showStartDate) {
             NavigationStack {
@@ -74,7 +80,8 @@ struct PhotoCleanupView: View {
     }
 
     private var content: some View {
-        VStack(spacing: 12) {
+        let startPhotoLabel = model.startAssetID == nil ? "Choose starting photo" : "Change starting photo"
+        return VStack(spacing: 12) {
             if model.status == .limited {
                 HStack {
                     Text("Limited access: only selected items are shown.").font(PhotoTheme.font(13, .footnote)).foregroundStyle(PhotoTheme.ink)
@@ -83,19 +90,29 @@ struct PhotoCleanupView: View {
                 }
                 .padding(10).photoCard().padding(.horizontal)
             }
-            HStack {
-                Button {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Button { showPhotoGallery = true } label: {
+                        Label(startPhotoLabel, systemImage: "photo.on.rectangle")
+                    }
+                    .disabled(model.isDeleting)
+                    Spacer(minLength: 6)
+                    if model.startDate != nil {
+                        Button("Latest") { model.setStartDate(nil) }
+                            .disabled(model.isDeleting)
+                    }
+                }
+                Button("Or start from a date") {
                     selectedStartDate = model.startDate ?? Date()
                     showStartDate = true
-                } label: {
-                    Label(model.startDate.map { "From \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "Start from date",
-                          systemImage: "calendar")
                 }
                 .disabled(model.isDeleting)
-                Spacer(minLength: 6)
-                if model.startDate != nil {
-                    Button("Latest") { model.setStartDate(nil) }
-                        .disabled(model.isDeleting)
+                if let startDate = model.startDate {
+                    Text("Starting \(startDate.formatted(date: .abbreviated, time: .omitted)) and moving backward")
+                        .foregroundStyle(PhotoTheme.ink.opacity(0.75))
+                }
+                if let notice = model.anchorNotice {
+                    Text(notice).foregroundStyle(.orange)
                 }
             }
             .font(PhotoTheme.font(14, .body))

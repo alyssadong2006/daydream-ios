@@ -138,35 +138,6 @@ enum PixelArt {
             "y": col(1, 0.78, 0.40), "Y": col(1, 0.94, 0.62)])
     }
 
-    static func palette() -> PixelSprite {
-        var g = Grid(26, 24)
-        g.ellipse(13, 12, 12.6, 10.6, "o")
-        g.ellipse(13, 12, 11.6, 9.6, "s")
-        g.ellipse(12.4, 11.4, 11.2, 9.2, "B")
-        g.ellipse(11, 9.5, 8.5, 6, "L")
-        g.ellipse(12, 10.6, 8.6, 6.6, "B")
-        // shading: highlight arc top-left
-        for (x, y) in [(5, 7), (6, 5), (7, 4), (8, 3), (9, 3), (6, 6), (4, 9)] { g.set(x, y, "L") }
-        // thumb hole
-        g.orb(19.5, 17, 2.4, 2, light: "s", base: "h", shade: "h")
-        g.ellipse(19.5, 17, 1.6, 1.2, "h")
-        g.set(18, 16, "s")
-        // paint spots
-        g.orb(7, 11, 2.6, 2.3, light: "W", base: "R", shade: "r")
-        g.orb(12, 6.5, 2.6, 2.3, light: "W", base: "Y", shade: "y")
-        g.orb(18.5, 8, 2.6, 2.3, light: "W", base: "U", shade: "u")
-        g.orb(9, 17, 2.4, 2.1, light: "W", base: "M", shade: "m")
-        g.orb(15, 13.5, 2.2, 2, light: "W", base: "V", shade: "v")
-        return PixelSprite(rows: g.rows, palette: [
-            "o": ink, "L": col(1, 0.99, 0.94), "B": col(1, 0.94, 0.82), "s": col(0.93, 0.78, 0.66),
-            "h": col(0.84, 0.97, 0.90), "W": .white,
-            "R": col(1, 0.60, 0.72), "r": col(0.88, 0.38, 0.55),
-            "Y": col(1, 0.87, 0.42), "y": col(0.90, 0.67, 0.22),
-            "U": col(0.58, 0.78, 1), "u": col(0.36, 0.55, 0.88),
-            "M": col(0.60, 0.90, 0.72), "m": col(0.32, 0.68, 0.50),
-            "V": col(0.78, 0.66, 1), "v": col(0.55, 0.42, 0.85)])
-    }
-
     static func keyboard() -> PixelSprite {
         var g = Grid(28, 22)
         g.box(0, 2, 28, 19, light: "L", base: "B", shade: "s")
