@@ -22,7 +22,7 @@ targets:
     platform: iOS
     sources:
       - path: DaydreamHub
-      - path: Resources/HomeBorder.gif
+      - path: Resources/HomeBorderFrames.png
         buildPhase: resources
       - path: Birthdays
       - path: Music

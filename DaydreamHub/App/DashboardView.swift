@@ -1,5 +1,4 @@
 import SwiftUI
-import ImageIO
 import OSLog
 import UIKit
 
@@ -49,7 +48,6 @@ struct DashboardView: View {
 
                     HomeBorderAnimationView()
                         .frame(width: size.width, height: size.height)
-                        .opacity(0.72)
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
 
@@ -134,6 +132,7 @@ private struct HomeBorderAnimationView: UIViewRepresentable {
         imageView.contentMode = .scaleToFill
         imageView.backgroundColor = .clear
         imageView.isOpaque = false
+        imageView.alpha = 0.72
         imageView.isUserInteractionEnabled = false
         let animation = HomeBorderAnimation.frames
         imageView.animationImages = animation.images
@@ -148,6 +147,11 @@ private struct HomeBorderAnimationView: UIViewRepresentable {
 
 @MainActor
 private enum HomeBorderAnimation {
+    private static let columns = 6
+    private static let rows = 5
+    private static let frameWidth = 360
+    private static let frameHeight = 640
+    private static let frameDuration = 0.1
     private static let logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "DaydreamHub",
         category: "HomeBorder"
@@ -156,36 +160,34 @@ private enum HomeBorderAnimation {
     static let frames: (images: [UIImage], duration: TimeInterval) = load()
 
     private static func load() -> (images: [UIImage], duration: TimeInterval) {
-        guard let url = Bundle.main.url(forResource: "HomeBorder", withExtension: "gif") else {
-            logger.error("The bundled HomeBorder.gif resource is missing.")
+        guard let url = Bundle.main.url(forResource: "HomeBorderFrames", withExtension: "png") else {
+            logger.error("The bundled HomeBorderFrames.png resource is missing.")
             return ([], 0)
         }
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
-            logger.error("The bundled HomeBorder.gif resource could not be read.")
+        guard let atlas = UIImage(contentsOfFile: url.path)?.cgImage else {
+            logger.error("The bundled HomeBorderFrames.png resource could not be decoded.")
             return ([], 0)
         }
-        let frameCount = CGImageSourceGetCount(source)
-        guard frameCount > 1 else {
-            logger.error("The bundled HomeBorder.gif has no animation frames.")
+        guard atlas.width == columns * frameWidth, atlas.height == rows * frameHeight else {
+            logger.error("The bundled HomeBorderFrames.png has unexpected dimensions.")
             return ([], 0)
         }
 
         var images: [UIImage] = []
-        var duration: TimeInterval = 0
-        for index in 1..<frameCount {
-            guard let cgImage = CGImageSourceCreateImageAtIndex(source, index, nil) else {
-                logger.error("Could not decode HomeBorder.gif frame \(index).")
+        for index in 0..<(columns * rows) {
+            let rect = CGRect(
+                x: CGFloat((index % columns) * frameWidth),
+                y: CGFloat((index / columns) * frameHeight),
+                width: CGFloat(frameWidth),
+                height: CGFloat(frameHeight)
+            )
+            guard let cgImage = atlas.cropping(to: rect) else {
+                logger.error("Could not crop HomeBorderFrames.png frame \(index).")
                 continue
             }
             images.append(UIImage(cgImage: cgImage))
-
-            let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
-            let gifProperties = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
-            let unclampedDelay = (gifProperties?[kCGImagePropertyGIFUnclampedDelayTime] as? NSNumber)?.doubleValue
-            let clampedDelay = (gifProperties?[kCGImagePropertyGIFDelayTime] as? NSNumber)?.doubleValue
-            duration += max(unclampedDelay ?? clampedDelay ?? 0.1, 0.02)
         }
-        return (images, duration)
+        return (images, Double(images.count) * frameDuration)
     }
 }
 
