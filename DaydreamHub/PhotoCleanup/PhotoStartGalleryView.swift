@@ -16,31 +16,31 @@ struct PhotoStartGalleryView: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 3)
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 12) {
-                Text("Tap the photo or video where you want to begin. Daydream will sort from there toward older items.")
-                    .font(.footnote).multilineTextAlignment(.center).padding(.horizontal)
-                HStack(spacing: 4) {
-                    sortButton("Newest first", newestFirst: true)
-                    sortButton("Oldest first", newestFirst: false)
+        VStack(spacing: 12) {
+            Text("Tap the photo or video where you want to begin. Daydream will sort from there toward older items.")
+                .font(.footnote).multilineTextAlignment(.center).padding(.horizontal)
+            HStack(spacing: 4) {
+                sortButton("Newest first", newestFirst: true)
+                sortButton("Oldest first", newestFirst: false)
+            }
+            .padding(4)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal)
+            HStack {
+                Button("Jump near a month") { showMonth = true }
+                Spacer()
+                if browsingBefore != nil {
+                    Button("All photos") { browsingBefore = nil; reload() }
                 }
-                .padding(4)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
-                .padding(.horizontal)
-                HStack {
-                    Button("Jump near a month") { showMonth = true }
-                    Spacer()
-                    if browsingBefore != nil {
-                        Button("All photos") { browsingBefore = nil; reload() }
-                    }
-                }
-                .padding(.horizontal)
-                if let assets {
-                    if assets.count == 0 {
-                        ContentUnavailableView("No accessible photos here", systemImage: "photo.on.rectangle",
-                                               description: Text("Choose a later month or check your Photos access in Settings."))
-                    } else {
-                        let visibleAssets = (0..<min(visibleCount, assets.count)).map { assets.object(at: $0) }
+            }
+            .padding(.horizontal)
+            if let assets {
+                if assets.count == 0 {
+                    ContentUnavailableView("No accessible photos here", systemImage: "photo.on.rectangle",
+                                           description: Text("Choose a later month or check your Photos access in Settings."))
+                } else {
+                    let visibleAssets = (0..<min(visibleCount, assets.count)).map { assets.object(at: $0) }
+                    ScrollView {
                         LazyVGrid(columns: columns, spacing: 5) {
                             ForEach(visibleAssets, id: \.localIdentifier) { asset in
                                 Button {
@@ -74,12 +74,14 @@ struct PhotoStartGalleryView: View {
                                 .buttonStyle(.bordered).padding(.bottom, 20)
                         }
                     }
-                } else {
-                    ProgressView("Loading photos…").padding()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+            } else {
+                ProgressView("Loading photos…").padding()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.top, 12)
         }
+        .padding(.top, 12)
         .navigationTitle("Choose starting photo")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
