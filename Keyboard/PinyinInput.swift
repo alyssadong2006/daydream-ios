@@ -2,7 +2,7 @@ import Foundation
 
 /// Offline Simplified Chinese Pinyin candidate lookup backed by the bundled
 /// `pinyin-dictionary.tsv` (rows: pinyin key<TAB>word, frequency high to low).
-/// Derived from jieba (MIT) and pypinyin (MIT); see THIRD_PARTY_NOTICES.md.
+/// Derived from jieba (MIT) and pypinyin (MIT); see ../docs/THIRD_PARTY_NOTICES.md.
 /// Not intended to match Apple's Pinyin keyboard. Never logs or transmits input.
 enum PinyinInput {
     private struct Table {

@@ -8,6 +8,7 @@ struct PhotoStartGalleryView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var assets: PHFetchResult<PHAsset>?
     @State private var visibleCount = 120
+    @State private var newestFirst = true
     @State private var showMonth = false
     @State private var month = Date()
     @State private var browsingBefore: Date?
@@ -19,6 +20,16 @@ struct PhotoStartGalleryView: View {
             VStack(spacing: 12) {
                 Text("Tap the photo or video where you want to begin. Daydream will sort from there toward older items.")
                     .font(.footnote).multilineTextAlignment(.center).padding(.horizontal)
+                Picker("Sort photos", selection: $newestFirst) {
+                    Text("Newest first").tag(true)
+                    Text("Oldest first").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                .onChange(of: newestFirst) { _, _ in
+                    browsingBefore = nil
+                    reload()
+                }
                 HStack {
                     Button("Jump near a month") { showMonth = true }
                     Spacer()
@@ -60,7 +71,9 @@ struct PhotoStartGalleryView: View {
                         }
                         .padding(.horizontal, 5)
                         if visibleCount < assets.count {
-                            Button("Show older photos") { visibleCount = min(assets.count, visibleCount + 120) }
+                            Button(newestFirst ? "Show older photos" : "Show newer photos") {
+                                visibleCount = min(assets.count, visibleCount + 120)
+                            }
                                 .buttonStyle(.bordered).padding(.bottom, 20)
                         }
                     }
@@ -99,7 +112,7 @@ struct PhotoStartGalleryView: View {
 
     private func reload() {
         let options = PHFetchOptions()
-        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: !newestFirst)]
         let media = NSPredicate(format: "mediaType == %d OR mediaType == %d",
                                 PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
         if let browsingBefore {

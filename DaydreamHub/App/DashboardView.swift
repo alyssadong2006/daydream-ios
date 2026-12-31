@@ -13,53 +13,53 @@ struct DashboardView: View {
     @Binding var deepLink: HubRoute?
     @State private var path = NavigationPath()
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-    private var columns: [GridItem] {
-        typeSize.isAccessibilitySize
-            ? [GridItem(.flexible())]
-            : [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
-    }
-    private let textColor = Color(red: 0.30, green: 0.22, blue: 0.40)
-
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                        .padding(14)
-                        .background(.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    LazyVGrid(columns: columns, spacing: 16) {
-                        NavigationLink(value: HubRoute.birthdays) {
-                            ModuleTile(art: PixelArt.gift(), title: "Birthdays", detail: "\(birthdays.birthdays.count) saved", fill: Color(red: 1, green: 0.88, blue: 0.92))
-                        }
-                        NavigationLink(value: HubRoute.music) {
-                            ModuleTile(art: PixelArt.music(), title: "Music", detail: "Play offline", fill: Color(red: 0.91, green: 0.86, blue: 1))
-                        }
-                        NavigationLink(value: HubRoute.photos) {
-                            ModuleTile(art: PixelArt.photos(), title: "Photos", detail: "Tidy up", fill: Color(red: 0.84, green: 0.94, blue: 1))
-                        }
-                        NavigationLink(value: HubRoute.widgetStudio) {
-                            ModuleTile(art: PixelArt.star(), title: "Widget Studio", detail: "Paint your widgets", fill: Color(red: 0.84, green: 0.97, blue: 0.90))
-                        }
+            GeometryReader { geometry in
+                let size = geometry.size
+                let sceneHeight = max(size.height, size.width * 1.78)
+
+                ScrollView {
+                    ZStack(alignment: .topLeading) {
+                        artworkLink("HomeBirthday", title: "Birthdays", route: .birthdays,
+                                    width: 0.43, aspectRatio: 0.75, centerX: 0.28, top: 0.10,
+                                    in: size, sceneHeight: sceneHeight)
+                        artworkLink("HomeBackup", title: "Backup", route: .backup,
+                                    width: 0.32, aspectRatio: 1, centerX: 0.81, top: 0.02,
+                                    in: size, sceneHeight: sceneHeight)
+                        artworkLink("HomeMusic", title: "Music", route: .music,
+                                    width: 0.48, aspectRatio: 4.0 / 3.0, centerX: 0.75, top: 0.25,
+                                    in: size, sceneHeight: sceneHeight)
+                        artworkLink("HomePhotos", title: "Photos", route: .photos,
+                                    width: 0.42, aspectRatio: 1, centerX: 0.28, top: 0.49,
+                                    in: size, sceneHeight: sceneHeight)
+                        artworkLink("HomeWidgets", title: "Widgets", route: .widgetStudio,
+                                    width: 0.36, aspectRatio: 0.75, centerX: 0.79, top: 0.48,
+                                    in: size, sceneHeight: sceneHeight)
+                        artworkLink("HomeKeyboard", title: "Keyboard", route: .keyboard,
+                                    width: 0.90, aspectRatio: 1365.0 / 768.0, centerX: 0.50, top: 0.71,
+                                    in: size, sceneHeight: sceneHeight)
+
                         NavigationLink(value: HubRoute.themes) {
-                            ModuleTile(art: PixelArt.palette(), title: "Theme Packs", detail: "Dress it all up", fill: Color(red: 1, green: 0.92, blue: 0.84))
+                            Label("Themes", systemImage: "paintpalette.fill")
+                                .font(.system(.caption, design: .rounded, weight: .semibold))
+                                .foregroundStyle(Color(red: 0.30, green: 0.22, blue: 0.40))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(.white.opacity(0.88), in: Capsule())
+                                .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
                         }
-                        NavigationLink(value: HubRoute.backup) {
-                            ModuleTile(art: PixelArt.chest(), title: "Backup", detail: "Keep it safe", fill: Color(red: 0.93, green: 0.90, blue: 0.98))
-                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Theme Packs")
+                        .position(x: size.width * 0.52, y: sceneHeight * 0.055)
                     }
-                    NavigationLink(value: HubRoute.keyboard) {
-                        KeyboardBanner()
-                    }
+                    .frame(width: size.width, height: sceneHeight)
                 }
-                .buttonStyle(.plain)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 120)
+                .scrollContentBackground(.hidden)
+                .scrollIndicators(.hidden)
             }
-            .scrollContentBackground(.hidden)
-            .background { PixelWallpaper() }
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .principal) { Text("Daydream").font(.custom("PixelifySans-Regular", size: 17, relativeTo: .headline)).foregroundStyle(textColor) } }
+            .toolbarBackground(.hidden, for: .navigationBar)
             .navigationDestination(for: HubRoute.self) { route in
                 switch route {
                 case .birthdays: BirthdaysView(store: birthdays, google: google)
@@ -74,6 +74,40 @@ struct DashboardView: View {
             .onChange(of: deepLink) { _, destination in navigate(to: destination) }
             .onAppear { navigate(to: deepLink) }
         }
+        .background {
+            Image("HomeBackground")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+        }
+    }
+
+    private func artworkLink(
+        _ image: String,
+        title: String,
+        route: HubRoute,
+        width: CGFloat,
+        aspectRatio: CGFloat,
+        centerX: CGFloat,
+        top: CGFloat,
+        in size: CGSize,
+        sceneHeight: CGFloat
+    ) -> some View {
+        let tileWidth = size.width * width
+        let tileHeight = tileWidth / aspectRatio
+
+        return NavigationLink(value: route) {
+            Image(image)
+                .resizable()
+                .scaledToFit()
+                .frame(width: tileWidth, height: tileHeight)
+                .contentShape(Rectangle())
+                .accessibilityHidden(true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityHint("Opens \(title)")
+        .position(x: size.width * centerX, y: sceneHeight * top + tileHeight / 2)
     }
 
     private func navigate(to destination: HubRoute?) {
@@ -81,102 +115,6 @@ struct DashboardView: View {
         path = NavigationPath()
         path.append(destination)
         deepLink = nil
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                PixelArt.star().frame(width: 18, height: 18)
-                Text("My little world")
-                    .font(.custom("PixelifySans-Regular", size: 30, relativeTo: .title))
-                    .foregroundStyle(textColor)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Spacer(minLength: 4)
-                PixelArt.cloud().frame(width: 48, height: 22)
-            }
-            HStack(spacing: 8) {
-                Text("Small things, made yours")
-                    .font(.custom("PixelifySans-Regular", size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(textColor.opacity(0.75))
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                PixelArt.heart().frame(width: 12, height: 10)
-                Spacer(minLength: 4)
-                PixelArt.star(Color(red: 0.80, green: 0.70, blue: 1)).frame(width: 12, height: 12)
-                PixelArt.star(Color(red: 1, green: 0.74, blue: 0.83)).frame(width: 9, height: 9)
-            }
-        }
-        .padding(.top, 8)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct KeyboardBanner: View {
-    private let ink = Color(red: 0.30, green: 0.22, blue: 0.40)
-
-    var body: some View {
-        HStack(spacing: 16) {
-            PixelArt.keyboard().frame(width: 84, height: 66)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Keyboard")
-                    .font(.custom("PixelifySans-Regular", size: 18, relativeTo: .headline))
-                    .foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.7)
-                Text("Set up your keyboard")
-                    .font(.custom("PixelifySans-Regular", size: 13, relativeTo: .caption))
-                    .foregroundStyle(ink.opacity(0.75)).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            Spacer(minLength: 4)
-            PixelArt.heart().frame(width: 18, height: 15)
-        }
-        .padding(.horizontal, 18).padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
-        .background(Color(red: 1, green: 0.95, blue: 0.80), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 3))
-        .shadow(color: ink.opacity(0.10), radius: 8, y: 4)
-        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Keyboard")
-        .accessibilityValue("Set up your keyboard")
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-private struct ModuleTile: View {
-    var art: PixelSprite
-    var title: String
-    var detail: String
-    var fill: Color
-
-    private let ink = Color(red: 0.30, green: 0.22, blue: 0.40)
-
-    var body: some View {
-        VStack(spacing: 8) {
-            art
-                .frame(maxWidth: .infinity)
-                .frame(height: 84)
-            VStack(spacing: 2) {
-                Text(title)
-                    .font(.custom("PixelifySans-Regular", size: 18, relativeTo: .headline))
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Text(detail)
-                    .font(.custom("PixelifySans-Regular", size: 13, relativeTo: .caption))
-                    .foregroundStyle(ink.opacity(0.75))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 150)
-        .background(fill, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 3))
-        .shadow(color: ink.opacity(0.10), radius: 8, y: 4)
-        .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityValue(detail)
-        .accessibilityAddTraits(.isButton)
     }
 }
 

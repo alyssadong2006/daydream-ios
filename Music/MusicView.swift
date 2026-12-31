@@ -226,7 +226,7 @@ struct MusicView: View {
                         Text("\(library.tracks(in: p).count) songs").font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .padding(.horizontal, 14).padding(.vertical, 5)
                     .musicCard()
                 }
                 .listRowBackground(Color.clear).listRowSeparator(.hidden)

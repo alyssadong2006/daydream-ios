@@ -23,13 +23,12 @@ targets:
     sources:
       - path: DaydreamHub
       - path: Birthdays
-      - path: GoogleCalendar
       - path: Music
-      - path: DaydreamHubKeyboard/EmojiCatalog.swift
-      - path: DaydreamHubKeyboard/EmojiSuggestions.swift
-      - path: DaydreamHubKeyboard/KeyboardSuggestions.swift
-      - path: DaydreamHubKeyboard/PinyinInput.swift
-      - path: DaydreamHubKeyboard/KeyboardMotif.swift
+      - path: Keyboard/EmojiCatalog.swift
+      - path: Keyboard/EmojiSuggestions.swift
+      - path: Keyboard/KeyboardSuggestions.swift
+      - path: Keyboard/PinyinInput.swift
+      - path: Keyboard/KeyboardMotif.swift
     dependencies:
       - package: GoogleSignIn
         product: GoogleSignIn
@@ -70,10 +69,10 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - path: DaydreamHubKeyboard
-      - path: DaydreamHubKeyboard/emoji-catalog.tsv
+      - path: Keyboard
+      - path: Keyboard/emoji-catalog.tsv
         buildPhase: resources
-      - path: DaydreamHubKeyboard/pinyin-dictionary.tsv
+      - path: Keyboard/pinyin-dictionary.tsv
         buildPhase: resources
       - path: DaydreamHub/WidgetsSupport/DaydreamAppGroup.swift
       - path: DaydreamHub/Fonts/PixelifySans.ttf
@@ -81,9 +80,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alyssa.DaydreamHub.Keyboard
-        CODE_SIGN_ENTITLEMENTS: DaydreamHubKeyboard/Keyboard.entitlements
+        CODE_SIGN_ENTITLEMENTS: Keyboard/Keyboard.entitlements
     info:
-      path: DaydreamHubKeyboard/Info.plist
+      path: Keyboard/Info.plist
       properties:
         CFBundleDisplayName: Daydream Keyboard
         UIAppFonts:
@@ -99,7 +98,7 @@ targets:
     type: app-extension
     platform: iOS
     sources:
-      - path: DaydreamHubWidget
+      - path: Widget
       - path: DaydreamHub/WidgetsSupport/DaydreamAppGroup.swift
       - path: DaydreamHub/App/PixelArt.swift
       - path: DaydreamHub/App/ThemeArt.swift
@@ -111,9 +110,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alyssa.DaydreamHub.Widget
-        CODE_SIGN_ENTITLEMENTS: DaydreamHubWidget/Widget.entitlements
+        CODE_SIGN_ENTITLEMENTS: Widget/Widget.entitlements
     info:
-      path: DaydreamHubWidget/Info.plist
+      path: Widget/Info.plist
       properties:
         CFBundleDisplayName: Daydream Quick Launcher
         UIAppFonts:
@@ -124,10 +123,10 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: DaydreamHubTests
-      - path: DaydreamHubKeyboard/emoji-catalog.tsv
+      - path: Tests
+      - path: Keyboard/emoji-catalog.tsv
         buildPhase: resources
-      - path: DaydreamHubKeyboard/pinyin-dictionary.tsv
+      - path: Keyboard/pinyin-dictionary.tsv
         buildPhase: resources
     dependencies:
       - target: DaydreamHub

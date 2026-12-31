@@ -256,6 +256,7 @@
 				FB442A8EFA5D0B12189D5251 /* BirthdayMath.swift */,
 				422DBB0C05378AF9DCE9A672 /* BirthdayStore.swift */,
 				6F9C543BCC9D774D9A121B12 /* BirthdaysView.swift */,
+				FA3C44DF0ED9A4022787B169 /* GoogleCalendar */,
 			);
 			path = Birthdays;
 			sourceTree = "<group>";
@@ -305,7 +306,7 @@
 			path = Appearance;
 			sourceTree = "<group>";
 		};
-		44BCB6E0F4F6EBDF74DD88AC /* DaydreamHubWidget */ = {
+		44BCB6E0F4F6EBDF74DD88AC /* Widget */ = {
 			isa = PBXGroup;
 			children = (
 				C6FB1E89DF06CF1EDAFB030F /* DaydreamHubWidgetBundle.swift */,
@@ -316,7 +317,7 @@
 				AE92A817A842BF17206DAB7E /* Widget.entitlements */,
 				ABA67C414EDCD2FD5A6112BB /* WidgetBackdrop.swift */,
 			);
-			path = DaydreamHubWidget;
+			path = Widget;
 			sourceTree = "<group>";
 		};
 		4E0917F16DF1BECD3F179F1C /* App */ = {
@@ -368,7 +369,7 @@
 			path = PhotoCleanup;
 			sourceTree = "<group>";
 		};
-		733C25A05F58BEE9984D1CB2 /* DaydreamHubKeyboard */ = {
+		733C25A05F58BEE9984D1CB2 /* Keyboard */ = {
 			isa = PBXGroup;
 			children = (
 				FAFEF35A778691165316194F /* emoji-catalog.tsv */,
@@ -382,7 +383,7 @@
 				495264B03A23FE4A8277C98A /* pinyin-dictionary.tsv */,
 				A0F85ABE80ED999B5E1E42F3 /* PinyinInput.swift */,
 			);
-			path = DaydreamHubKeyboard;
+			path = Keyboard;
 			sourceTree = "<group>";
 		};
 		9651C06492E08C9569A37F43 = {
@@ -390,16 +391,15 @@
 			children = (
 				12907C9DC35D4734A7EC8525 /* Birthdays */,
 				5F824B6160F410C5216B82D8 /* DaydreamHub */,
-				733C25A05F58BEE9984D1CB2 /* DaydreamHubKeyboard */,
-				CF4CA6CF8FB80F2BB7B4501F /* DaydreamHubTests */,
-				44BCB6E0F4F6EBDF74DD88AC /* DaydreamHubWidget */,
-				FA3C44DF0ED9A4022787B169 /* GoogleCalendar */,
+				733C25A05F58BEE9984D1CB2 /* Keyboard */,
+				CF4CA6CF8FB80F2BB7B4501F /* Tests */,
+				44BCB6E0F4F6EBDF74DD88AC /* Widget */,
 				2571D08E58C20A4D530A59C2 /* Music */,
 				EC87A0482CE30C2865EDAA52 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		CF4CA6CF8FB80F2BB7B4501F /* DaydreamHubTests */ = {
+		CF4CA6CF8FB80F2BB7B4501F /* Tests */ = {
 			isa = PBXGroup;
 			children = (
 				C97C4E6072693C170F35CE75 /* AudioTrimmerTests.swift */,
@@ -423,7 +423,7 @@
 				EFFAF6AF914B8C4C589DA38F /* WidgetRouteTests.swift */,
 				D0F4B12FE99733A9FEED19B5 /* YouTubeURLTests.swift */,
 			);
-			path = DaydreamHubTests;
+			path = Tests;
 			sourceTree = "<group>";
 		};
 		EC87A0482CE30C2865EDAA52 /* Products */ = {
@@ -737,8 +737,8 @@
 		0CB06F23CE01057ED678FDD6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = DaydreamHubWidget/Widget.entitlements;
-				INFOPLIST_FILE = DaydreamHubWidget/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -772,8 +772,8 @@
 		1528244F1BFCC1C4AFDA1B9B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = DaydreamHubKeyboard/Keyboard.entitlements;
-				INFOPLIST_FILE = DaydreamHubKeyboard/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Keyboard/Keyboard.entitlements;
+				INFOPLIST_FILE = Keyboard/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -804,8 +804,8 @@
 		9836D578748DABF1888CB57E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = DaydreamHubWidget/Widget.entitlements;
-				INFOPLIST_FILE = DaydreamHubWidget/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -966,8 +966,8 @@
 		D4F05809DCEF5B8AC4132034 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = DaydreamHubKeyboard/Keyboard.entitlements;
-				INFOPLIST_FILE = DaydreamHubKeyboard/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = Keyboard/Keyboard.entitlements;
+				INFOPLIST_FILE = Keyboard/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
