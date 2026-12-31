@@ -1,4 +1,7 @@
 import SwiftUI
+import ImageIO
+import OSLog
+import UIKit
 
 enum HubRoute: String, Hashable {
     case birthdays, music, photos, keyboard, themes, backup
@@ -65,6 +68,11 @@ struct DashboardView: View {
                                   scale: canvasScale, origin: canvasOrigin)
                     artworkButton(title: "Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330),
                                   scale: canvasScale, origin: canvasOrigin)
+
+                    HomeBorderAnimationView()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
                 }
                 .frame(width: size.width, height: size.height)
             }
@@ -115,6 +123,68 @@ struct DashboardView: View {
         path = NavigationPath()
         path.append(destination)
         deepLink = nil
+    }
+}
+
+@MainActor
+private struct HomeBorderAnimationView: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIImageView {
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleToFill
+        imageView.backgroundColor = .clear
+        imageView.isOpaque = false
+        imageView.isUserInteractionEnabled = false
+        let animation = HomeBorderAnimation.frames
+        imageView.animationImages = animation.images
+        imageView.animationDuration = animation.duration
+        imageView.animationRepeatCount = 0
+        if !animation.images.isEmpty { imageView.startAnimating() }
+        return imageView
+    }
+
+    func updateUIView(_ uiView: UIImageView, context: Context) {}
+}
+
+@MainActor
+private enum HomeBorderAnimation {
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "DaydreamHub",
+        category: "HomeBorder"
+    )
+
+    static let frames: (images: [UIImage], duration: TimeInterval) = load()
+
+    private static func load() -> (images: [UIImage], duration: TimeInterval) {
+        guard let url = Bundle.main.url(forResource: "HomeBorder", withExtension: "gif") else {
+            logger.error("The bundled HomeBorder.gif resource is missing.")
+            return ([], 0)
+        }
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
+            logger.error("The bundled HomeBorder.gif resource could not be read.")
+            return ([], 0)
+        }
+        let frameCount = CGImageSourceGetCount(source)
+        guard frameCount > 1 else {
+            logger.error("The bundled HomeBorder.gif has no animation frames.")
+            return ([], 0)
+        }
+
+        var images: [UIImage] = []
+        var duration: TimeInterval = 0
+        for index in 1..<frameCount {
+            guard let cgImage = CGImageSourceCreateImageAtIndex(source, index, nil) else {
+                logger.error("Could not decode HomeBorder.gif frame \(index).")
+                continue
+            }
+            images.append(UIImage(cgImage: cgImage))
+
+            let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any]
+            let gifProperties = properties?[kCGImagePropertyGIFDictionary] as? [CFString: Any]
+            let unclampedDelay = (gifProperties?[kCGImagePropertyGIFUnclampedDelayTime] as? NSNumber)?.doubleValue
+            let clampedDelay = (gifProperties?[kCGImagePropertyGIFDelayTime] as? NSNumber)?.doubleValue
+            duration += max(unclampedDelay ?? clampedDelay ?? 0.1, 0.02)
+        }
+        return (images, duration)
     }
 }
 

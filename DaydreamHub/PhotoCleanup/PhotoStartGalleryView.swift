@@ -43,15 +43,14 @@ struct PhotoStartGalleryView: View {
                         ContentUnavailableView("No accessible photos here", systemImage: "photo.on.rectangle",
                                                description: Text("Choose a later month or check your Photos access in Settings."))
                     } else {
+                        let visibleAssets = (0..<min(visibleCount, assets.count)).map { assets.object(at: $0) }
                         LazyVGrid(columns: columns, spacing: 5) {
-                            ForEach(0..<min(visibleCount, assets.count), id: \.self) { index in
-                                let asset = assets.object(at: index)
+                            ForEach(visibleAssets, id: \.localIdentifier) { asset in
                                 Button {
                                     onChoose(asset)
                                     dismiss()
                                 } label: {
                                     PhotoGalleryThumbnail(asset: asset)
-                                        .id(asset.localIdentifier)
                                         .frame(height: 112)
                                         .frame(maxWidth: .infinity)
                                         .clipped()
