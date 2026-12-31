@@ -211,10 +211,13 @@ struct MusicView: View {
                     .padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
                     .musicCard()
             }
-            .buttonStyle(.plain).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            .buttonStyle(.plain)
+            .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
+            .listRowBackground(Color.clear).listRowSeparator(.hidden)
             if library.playlists.isEmpty {
                 Text("No playlists yet. Create one to group your songs.")
                     .font(MusicTheme.font(14, .subheadline)).foregroundStyle(MusicTheme.ink.opacity(0.8))
+                    .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             ForEach(library.playlists) { p in
@@ -229,12 +232,13 @@ struct MusicView: View {
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .musicCard()
                 }
+                .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             .onDelete { idx in idx.map { library.playlists[$0].id }.forEach(library.deletePlaylist) }
         }
         .listStyle(.plain)
-        .listRowSpacing(4)
+        .listRowSpacing(0)
         .scrollContentBackground(.hidden)
     }
 

@@ -51,14 +51,17 @@ struct BirthdaysView: View {
                             .bdayCard()
                         }
                         .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
                         .listRowBackground(Color.clear).listRowSeparator(.hidden)
                         if let err = store.lastError {
                             Text(err).foregroundStyle(Color(red: 0.70, green: 0.10, blue: 0.20)).font(.footnote)
+                                .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
                                 .listRowBackground(Color.clear)
                         }
                         ForEach(list) { b in
                             Button { editing = b } label: { BirthdayRow(birthday: b) }
                                 .buttonStyle(.plain)
+                                .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
                                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
                                 .contextMenu {
                                     Button("Sync to Google Calendar", systemImage: "arrow.triangle.2.circlepath") { sync(b) }
@@ -70,7 +73,7 @@ struct BirthdaysView: View {
                         }
                     }
                     .listStyle(.plain)
-                    .listRowSpacing(4)
+                    .listRowSpacing(0)
                     .scrollContentBackground(.hidden)
                 }
             }
