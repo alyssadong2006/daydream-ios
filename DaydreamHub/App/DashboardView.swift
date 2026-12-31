@@ -38,8 +38,9 @@ struct DashboardView: View {
 
                     Image("HomeBackground")
                         .resizable()
-                        .aspectRatio(contentMode: .fit)
+                        .aspectRatio(contentMode: .fill)
                         .frame(width: size.width, height: size.height)
+                        .clipped()
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
 
