@@ -17,52 +17,55 @@ struct DashboardView: View {
         NavigationStack(path: $path) {
             GeometryReader { geometry in
                 let size = geometry.size
+                let canvasScale = min(size.width / 768, size.height / 1365)
+                let canvasWidth = 768 * canvasScale
+                let canvasHeight = 1365 * canvasScale
+                let canvasOrigin = CGPoint(x: (size.width - canvasWidth) / 2,
+                                           y: (size.height - canvasHeight) / 2)
+
                 ZStack {
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.91, green: 0.72, blue: 0.87),
+                            Color(red: 0.75, green: 0.83, blue: 0.94),
+                            Color(red: 0.67, green: 0.57, blue: 0.78)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
+
                     Image("HomeBackground")
                         .resizable()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-
-                    Image("HomeBirthday")
-                        .resizable()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                    Image("HomeBackup")
-                        .resizable()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                    Image("HomeMusic")
-                        .resizable()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                    Image("HomePhotos")
-                        .resizable()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                    Image("HomeWidgets")
-                        .resizable()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
-                    Image("HomeKeyboard")
-                        .resizable()
+                        .aspectRatio(contentMode: .fit)
                         .frame(width: size.width, height: size.height)
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
 
-                    artworkLink(title: "Birthdays", route: .birthdays, bounds: (51, 154, 347, 601), in: size)
-                    artworkLink(title: "Backup", route: .backup, bounds: (488, 7, 749, 297), in: size)
-                    artworkLink(title: "Music", route: .music, bounds: (369, 331, 739, 641), in: size)
-                    artworkLink(title: "Photos", route: .photos, bounds: (23, 701, 373, 1038), in: size)
-                    artworkLink(title: "Widgets", route: .widgetStudio, bounds: (439, 673, 679, 1045), in: size)
-                    artworkLink(title: "Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330), in: size)
+                    ForEach(["HomeBirthday", "HomeBackup", "HomeMusic", "HomePhotos", "HomeWidgets", "HomeKeyboard"], id: \.self) { name in
+                        Image(name)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: size.width, height: size.height)
+                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
+                    }
+
+                    artworkButton(title: "Birthdays", route: .birthdays, bounds: (51, 154, 347, 601),
+                                  scale: canvasScale, origin: canvasOrigin)
+                    artworkButton(title: "Backup", route: .backup, bounds: (488, 7, 749, 297),
+                                  scale: canvasScale, origin: canvasOrigin)
+                    artworkButton(title: "Music", route: .music, bounds: (369, 331, 739, 641),
+                                  scale: canvasScale, origin: canvasOrigin)
+                    artworkButton(title: "Photos", route: .photos, bounds: (23, 701, 373, 1038),
+                                  scale: canvasScale, origin: canvasOrigin)
+                    artworkButton(title: "Widgets", route: .widgetStudio, bounds: (439, 673, 679, 1045),
+                                  scale: canvasScale, origin: canvasOrigin)
+                    artworkButton(title: "Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330),
+                                  scale: canvasScale, origin: canvasOrigin)
                 }
                 .frame(width: size.width, height: size.height)
-                .clipped()
             }
             .ignoresSafeArea()
             .navigationBarTitleDisplayMode(.inline)
@@ -83,23 +86,27 @@ struct DashboardView: View {
         }
     }
 
-    private func artworkLink(
+    private func artworkButton(
         title: String,
         route: HubRoute,
         bounds: (CGFloat, CGFloat, CGFloat, CGFloat),
-        in size: CGSize
+        scale: CGFloat,
+        origin: CGPoint
     ) -> some View {
-        return NavigationLink(value: route) {
-            Color.clear
+        Button {
+            path.append(route)
+        } label: {
+            Rectangle()
+                .fill(Color.clear)
+                .contentShape(Rectangle())
+                .frame(width: (bounds.2 - bounds.0) * scale,
+                       height: (bounds.3 - bounds.1) * scale)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityHint("Opens \(title)")
-        .frame(width: size.width * (bounds.2 - bounds.0) / 768,
-               height: size.height * (bounds.3 - bounds.1) / 1365)
-        .contentShape(Rectangle())
-        .position(x: size.width * (bounds.0 + bounds.2) / (2 * 768),
-                  y: size.height * (bounds.1 + bounds.3) / (2 * 1365))
+        .position(x: origin.x + (bounds.0 + bounds.2) * scale / 2,
+                  y: origin.y + (bounds.1 + bounds.3) * scale / 2)
     }
 
     private func navigate(to destination: HubRoute?) {
