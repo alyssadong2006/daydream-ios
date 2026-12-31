@@ -47,6 +47,12 @@ struct DashboardView: View {
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
 
+                    HomeBorderAnimationView()
+                        .frame(width: size.width, height: size.height)
+                        .opacity(0.72)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+
                     ForEach(["HomeBirthday", "HomeBackup", "HomeMusic", "HomePhotos", "HomeWidgets", "HomeKeyboard"], id: \.self) { name in
                         Image(name)
                             .resizable()
@@ -68,11 +74,6 @@ struct DashboardView: View {
                                   scale: canvasScale, origin: canvasOrigin)
                     artworkButton(title: "Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330),
                                   scale: canvasScale, origin: canvasOrigin)
-
-                    HomeBorderAnimationView()
-                        .frame(width: size.width, height: size.height)
-                        .accessibilityHidden(true)
-                        .allowsHitTesting(false)
                 }
                 .frame(width: size.width, height: size.height)
             }
