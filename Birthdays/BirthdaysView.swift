@@ -47,7 +47,7 @@ struct BirthdaysView: View {
                                 Text(google.isConnected ? "Connected" : "Connect")
                                     .font(BdayTheme.font(13, .caption)).foregroundStyle(BdayTheme.ink.opacity(0.75))
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 6)
+                            .padding(.horizontal, 14).padding(.vertical, 10)
                             .bdayCard()
                         }
                         .buttonStyle(.plain)
@@ -70,6 +70,7 @@ struct BirthdaysView: View {
                         }
                     }
                     .listStyle(.plain)
+                    .listRowSpacing(4)
                     .scrollContentBackground(.hidden)
                 }
             }

@@ -17,47 +17,54 @@ struct DashboardView: View {
         NavigationStack(path: $path) {
             GeometryReader { geometry in
                 let size = geometry.size
-                let sceneHeight = max(size.height, size.width * 1.78)
+                ZStack {
+                    Image("HomeBackground")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
 
-                ScrollView {
-                    ZStack(alignment: .topLeading) {
-                        artworkLink("HomeBirthday", title: "Birthdays", route: .birthdays,
-                                    width: 0.43, aspectRatio: 0.75, centerX: 0.28, top: 0.10,
-                                    in: size, sceneHeight: sceneHeight)
-                        artworkLink("HomeBackup", title: "Backup", route: .backup,
-                                    width: 0.32, aspectRatio: 1, centerX: 0.81, top: 0.02,
-                                    in: size, sceneHeight: sceneHeight)
-                        artworkLink("HomeMusic", title: "Music", route: .music,
-                                    width: 0.48, aspectRatio: 4.0 / 3.0, centerX: 0.75, top: 0.25,
-                                    in: size, sceneHeight: sceneHeight)
-                        artworkLink("HomePhotos", title: "Photos", route: .photos,
-                                    width: 0.42, aspectRatio: 1, centerX: 0.28, top: 0.49,
-                                    in: size, sceneHeight: sceneHeight)
-                        artworkLink("HomeWidgets", title: "Widgets", route: .widgetStudio,
-                                    width: 0.36, aspectRatio: 0.75, centerX: 0.79, top: 0.48,
-                                    in: size, sceneHeight: sceneHeight)
-                        artworkLink("HomeKeyboard", title: "Keyboard", route: .keyboard,
-                                    width: 0.90, aspectRatio: 1365.0 / 768.0, centerX: 0.50, top: 0.71,
-                                    in: size, sceneHeight: sceneHeight)
+                    Image("HomeBirthday")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    Image("HomeBackup")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    Image("HomeMusic")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    Image("HomePhotos")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    Image("HomeWidgets")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                    Image("HomeKeyboard")
+                        .resizable()
+                        .frame(width: size.width, height: size.height)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
 
-                        NavigationLink(value: HubRoute.themes) {
-                            Label("Themes", systemImage: "paintpalette.fill")
-                                .font(.system(.caption, design: .rounded, weight: .semibold))
-                                .foregroundStyle(Color(red: 0.30, green: 0.22, blue: 0.40))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(.white.opacity(0.88), in: Capsule())
-                                .overlay(Capsule().strokeBorder(.white, lineWidth: 1))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Theme Packs")
-                        .position(x: size.width * 0.52, y: sceneHeight * 0.055)
-                    }
-                    .frame(width: size.width, height: sceneHeight)
+                    artworkLink("Birthdays", route: .birthdays, bounds: (51, 154, 347, 601), in: size)
+                    artworkLink("Backup", route: .backup, bounds: (488, 7, 749, 297), in: size)
+                    artworkLink("Music", route: .music, bounds: (369, 331, 739, 641), in: size)
+                    artworkLink("Photos", route: .photos, bounds: (23, 701, 373, 1038), in: size)
+                    artworkLink("Widgets", route: .widgetStudio, bounds: (439, 673, 679, 1045), in: size)
+                    artworkLink("Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330), in: size)
                 }
-                .scrollContentBackground(.hidden)
-                .scrollIndicators(.hidden)
+                .frame(width: size.width, height: size.height)
+                .clipped()
             }
+            .ignoresSafeArea()
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .navigationDestination(for: HubRoute.self) { route in
@@ -74,40 +81,25 @@ struct DashboardView: View {
             .onChange(of: deepLink) { _, destination in navigate(to: destination) }
             .onAppear { navigate(to: deepLink) }
         }
-        .background {
-            Image("HomeBackground")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-        }
     }
 
     private func artworkLink(
-        _ image: String,
         title: String,
         route: HubRoute,
-        width: CGFloat,
-        aspectRatio: CGFloat,
-        centerX: CGFloat,
-        top: CGFloat,
-        in size: CGSize,
-        sceneHeight: CGFloat
+        bounds: (CGFloat, CGFloat, CGFloat, CGFloat),
+        in size: CGSize
     ) -> some View {
-        let tileWidth = size.width * width
-        let tileHeight = tileWidth / aspectRatio
-
         return NavigationLink(value: route) {
-            Image(image)
-                .resizable()
-                .scaledToFit()
-                .frame(width: tileWidth, height: tileHeight)
-                .contentShape(Rectangle())
-                .accessibilityHidden(true)
+            Color.clear
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityHint("Opens \(title)")
-        .position(x: size.width * centerX, y: sceneHeight * top + tileHeight / 2)
+        .frame(width: size.width * (bounds.2 - bounds.0) / 768,
+               height: size.height * (bounds.3 - bounds.1) / 1365)
+        .contentShape(Rectangle())
+        .position(x: size.width * (bounds.0 + bounds.2) / (2 * 768),
+                  y: size.height * (bounds.1 + bounds.3) / (2 * 1365))
     }
 
     private func navigate(to destination: HubRoute?) {

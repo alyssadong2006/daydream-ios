@@ -87,6 +87,32 @@ struct WidgetStudioView: View {
                 }
                 .studioPanel(Color.white.opacity(0.86))
 
+                NavigationLink {
+                    ThemePacksView()
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "paintpalette.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(caption)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Theme Packs")
+                                .font(.custom("PixelifySans-Regular", size: 19, relativeTo: .headline))
+                            Text("Choose or customize your widget look")
+                                .font(.custom("PixelifySans-Regular", size: 14, relativeTo: .subheadline))
+                                .opacity(0.8)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                    }
+                    .foregroundStyle(caption)
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(red: 1, green: 0.92, blue: 0.84), in: RoundedRectangle(cornerRadius: 21))
+                    .overlay(RoundedRectangle(cornerRadius: 21).strokeBorder(.white, lineWidth: 3))
+                }
+                .buttonStyle(.plain)
+
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Personal palette")
                         .font(.custom("PixelifySans-Regular", size: 21, relativeTo: .headline))
