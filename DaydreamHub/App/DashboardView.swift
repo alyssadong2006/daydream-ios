@@ -54,12 +54,12 @@ struct DashboardView: View {
                         .accessibilityHidden(true)
                         .allowsHitTesting(false)
 
-                    artworkLink("Birthdays", route: .birthdays, bounds: (51, 154, 347, 601), in: size)
-                    artworkLink("Backup", route: .backup, bounds: (488, 7, 749, 297), in: size)
-                    artworkLink("Music", route: .music, bounds: (369, 331, 739, 641), in: size)
-                    artworkLink("Photos", route: .photos, bounds: (23, 701, 373, 1038), in: size)
-                    artworkLink("Widgets", route: .widgetStudio, bounds: (439, 673, 679, 1045), in: size)
-                    artworkLink("Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330), in: size)
+                    artworkLink(title: "Birthdays", route: .birthdays, bounds: (51, 154, 347, 601), in: size)
+                    artworkLink(title: "Backup", route: .backup, bounds: (488, 7, 749, 297), in: size)
+                    artworkLink(title: "Music", route: .music, bounds: (369, 331, 739, 641), in: size)
+                    artworkLink(title: "Photos", route: .photos, bounds: (23, 701, 373, 1038), in: size)
+                    artworkLink(title: "Widgets", route: .widgetStudio, bounds: (439, 673, 679, 1045), in: size)
+                    artworkLink(title: "Keyboard", route: .keyboard, bounds: (79, 1071, 689, 1330), in: size)
                 }
                 .frame(width: size.width, height: size.height)
                 .clipped()

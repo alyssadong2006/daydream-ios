@@ -25,7 +25,7 @@ final class ThemePackManager: ObservableObject {
 
     // MARK: Apply
 
-    static let widgetKeys = ["widgetBackgroundHex", "widgetTileHex", "widgetInkHex", "widgetBorderHex"]
+    nonisolated static let widgetKeys = ["widgetBackgroundHex", "widgetTileHex", "widgetInkHex", "widgetBorderHex"]
 
     func apply(_ pack: ThemePack) {
         guard let pack = pack.sanitized() else { lastError = "This theme pack has an invalid color."; return }
