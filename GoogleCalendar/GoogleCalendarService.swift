@@ -8,7 +8,7 @@ import GoogleSignIn
 //
 // Setup (developer-owned): Info.plist needs `GIDClientID` and a URL scheme equal to the
 // reversed client ID. The app must forward URLs to `GIDSignIn.sharedInstance.handle(_:)`.
-// Sync is manual only (invoked by callers); there is no background sync.
+// Callers initiate sync after user actions; there is no background sync.
 
 enum GoogleCalendarError: LocalizedError {
     case missingClientID

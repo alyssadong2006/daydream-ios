@@ -195,7 +195,7 @@ struct GoogleSettingsView: View {
                     if !google.isConfigured {
                         Text("Setup needed before sign-in works")
                             .font(.custom("PixelifySans-Regular", size: 18, relativeTo: .headline))
-                        Text("This build has a placeholder Google client ID. To connect your account, the app developer must enable the Calendar API in Google Cloud, create an iOS OAuth client for this app's bundle ID, and add its client ID and callback URL scheme to project.yml. Then regenerate and reinstall the app. You do not need to give the app your Google password.")
+                        Text("Google Calendar is not configured for this build. Add an iOS OAuth client ID and its matching callback URL scheme to project.yml, then regenerate and reinstall the app. You do not need to give the app your Google password.")
                             .font(.custom("PixelifySans-Regular", size: 15, relativeTo: .body))
                     } else if google.isConnected {
                         Button("Disconnect", role: .destructive) { google.signOut() }
