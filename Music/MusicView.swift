@@ -13,6 +13,7 @@ struct MusicView: View {
     @State private var renameText = ""
     @State private var notice: String?
     @State private var fixingSilence = false
+    @State private var selectedPlaylistID: UUID?
     @ObservedObject private var downloads = YouTubeImportQueue.shared
 
     // Split into small pieces: older Xcode versions (like the GitHub build machine's)
@@ -31,6 +32,9 @@ struct MusicView: View {
             if library.currentTrack != nil { player }
         }
         .navigationTitle("Music")
+        .navigationDestination(item: $selectedPlaylistID) { playlistID in
+            PlaylistDetailView(library: library, playlistID: playlistID)
+        }
         .background { PixelWallpaper().ignoresSafeArea() }
         .tint(Color(red: 0.49, green: 0.33, blue: 0.67))
     }
@@ -221,17 +225,26 @@ struct MusicView: View {
                     .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }
             ForEach(library.playlists) { p in
-                NavigationLink {
-                    PlaylistDetailView(library: library, playlistID: p.id)
+                Button {
+                    selectedPlaylistID = p.id
                 } label: {
-                    VStack(alignment: .leading) {
-                        Text(p.name).font(MusicTheme.font(16, .body)).foregroundStyle(MusicTheme.ink)
-                        Text("\(library.tracks(in: p).count) songs").font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75))
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading) {
+                            Text(p.name).font(MusicTheme.font(16, .body)).foregroundStyle(MusicTheme.ink)
+                            Text("\(library.tracks(in: p).count) songs").font(MusicTheme.font(12, .caption)).foregroundStyle(MusicTheme.ink.opacity(0.75))
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(MusicTheme.ink.opacity(0.55))
+                            .accessibilityHidden(true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 14).padding(.vertical, 8)
                     .musicCard()
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens playlist")
                 .listRowInsets(EdgeInsets(top: 3, leading: 20, bottom: 3, trailing: 20))
                 .listRowBackground(Color.clear).listRowSeparator(.hidden)
             }

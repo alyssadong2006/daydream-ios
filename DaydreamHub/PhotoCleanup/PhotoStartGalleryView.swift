@@ -20,16 +20,13 @@ struct PhotoStartGalleryView: View {
             VStack(spacing: 12) {
                 Text("Tap the photo or video where you want to begin. Daydream will sort from there toward older items.")
                     .font(.footnote).multilineTextAlignment(.center).padding(.horizontal)
-                Picker("Sort photos", selection: $newestFirst) {
-                    Text("Newest first").tag(true)
-                    Text("Oldest first").tag(false)
+                HStack(spacing: 4) {
+                    sortButton("Newest first", newestFirst: true)
+                    sortButton("Oldest first", newestFirst: false)
                 }
-                .pickerStyle(.segmented)
+                .padding(4)
+                .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
                 .padding(.horizontal)
-                .onChange(of: newestFirst) { _, _ in
-                    browsingBefore = nil
-                    reload()
-                }
                 HStack {
                     Button("Jump near a month") { showMonth = true }
                     Spacer()
@@ -68,6 +65,7 @@ struct PhotoStartGalleryView: View {
                                 .accessibilityLabel("Start at \(asset.mediaType == .video ? "video" : "photo") from \(asset.creationDate?.formatted(date: .abbreviated, time: .omitted) ?? "unknown date")")
                             }
                         }
+                        .id(newestFirst)
                         .padding(.horizontal, 5)
                         if visibleCount < assets.count {
                             Button(newestFirst ? "Show older photos" : "Show newer photos") {
@@ -107,6 +105,29 @@ struct PhotoStartGalleryView: View {
             .presentationDetents([.medium])
         }
         .onAppear { if assets == nil { reload() } }
+    }
+
+    private func sortButton(_ title: String, newestFirst selectedOrder: Bool) -> some View {
+        Button {
+            guard newestFirst != selectedOrder else { return }
+            newestFirst = selectedOrder
+            browsingBefore = nil
+            reload()
+        } label: {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(newestFirst == selectedOrder ? Color.white : Color.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background {
+                    if newestFirst == selectedOrder {
+                        RoundedRectangle(cornerRadius: 8).fill(Color.accentColor)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(newestFirst == selectedOrder ? .isSelected : [])
     }
 
     private func reload() {
